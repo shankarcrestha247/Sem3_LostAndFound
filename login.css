@@ -1,0 +1,241 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --blue: #245fc8;
+  --blue-hover: #1e52ae;
+  --navy: #17365d;
+  --panel-background: #eee7e7;
+  --text: #202938;
+  --muted: #657287;
+  --white: #ffffff;
+  --border: #d8dee8;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+}
+
+.signup-layout {
+  display: grid;
+  grid-template-columns: 48.7% 51.3%;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Blue section */
+.brand-panel {
+  min-height: 100vh;
+  padding: 58px clamp(32px, 6.2vw, 78px);
+  background: var(--blue);
+  color: var(--white);
+}
+
+.brand-name {
+  color: var(--white);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand-message {
+  max-width: 360px;
+  margin-top: clamp(100px, 22vh, 160px);
+}
+
+.brand-message h1 {
+  margin: 0;
+  font-size: clamp(29px, 3.3vw, 38px);
+  line-height: 1.18;
+  letter-spacing: -0.5px;
+}
+
+/* Right section: centers the form vertically and horizontally */
+.form-panel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 40px 32px;
+  background: var(--panel-background);
+}
+
+/* The form stays a readable width */
+.signup-box {
+  width: min(100%, 320px);
+}
+
+/* Heading */
+.form-header h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 25px;
+  line-height: 1.25;
+}
+
+.form-header p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Input fields */
+#signupForm {
+  margin-top: 30px;
+}
+
+.form-group {
+  margin-bottom: 17px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 7px;
+  color: #586579;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.form-group input {
+  display: block;
+  width: 100%;
+  height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.form-group input:hover {
+  border-color: #aeb9ca;
+}
+
+.form-group input:focus {
+  border-color: var(--blue);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(36, 95, 200, 0.14);
+}
+
+/* Form feedback */
+.form-message {
+  min-height: 0;
+  margin: 0;
+  color: #a32828;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.form-message:not(:empty) {
+  margin-top: 10px;
+}
+
+.form-message.success {
+  color: #176b35;
+}
+
+/* Buttons */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.button {
+  display: inline-flex;
+  min-width: 88px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.signup-button {
+  background: var(--blue);
+  color: var(--white);
+}
+
+.signup-button:hover {
+  background: var(--blue-hover);
+}
+
+.back-button {
+  border-color: var(--border);
+  background: var(--white);
+  color: var(--navy);
+}
+
+.back-button:hover {
+  background: #f8fafc;
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:focus-visible,
+.brand-name:focus-visible {
+  outline: 3px solid rgba(36, 95, 200, 0.35);
+  outline-offset: 3px;
+}
+
+/* Smaller screens */
+@media (max-width: 760px) {
+  .signup-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-panel {
+    min-height: 205px;
+    padding: 26px 28px;
+  }
+
+  .brand-message {
+    max-width: 400px;
+    margin-top: 34px;
+  }
+
+  .brand-message h1 {
+    font-size: 27px;
+  }
+
+  .form-panel {
+    min-height: auto;
+    padding: 40px 24px 48px;
+  }
+
+  .signup-box {
+    width: min(100%, 380px);
+  }
+}
+
+/* Allow scrolling rather than squeezing the form on short screens */
+@media (max-height: 620px) and (min-width: 761px) {
+  .form-panel {
+    align-items: flex-start;
+  }
+}
