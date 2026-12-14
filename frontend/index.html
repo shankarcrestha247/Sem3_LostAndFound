@@ -4,12 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Lost & Found - Item Listing</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
+    <!-- Navigation Bar -->
     <header class="navbar">
+
         <div class="logo">LF &nbsp; Lost & Found</div>
 
         <nav>
@@ -21,72 +26,140 @@
         </nav>
 
         <button class="logout">Log out</button>
+
     </header>
 
+
+    <!-- Main Content -->
     <main class="container">
 
+        <!-- Search and Filter Section -->
         <section class="filters">
-            <input type="text" placeholder="Search items..." class="search">
+
+            <input
+                type="text"
+                class="search"
+                placeholder="Search items..."
+            >
 
             <div class="filter-options">
-                <select>
-                    <option>Category</option>
-                    <option>Bag</option>
-                    <option>Electronics</option>
-                    <option>Documents</option>
+
+                <!-- Category Filter -->
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="Bag">Bag</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Documents">Documents</option>
                 </select>
 
-                <select>
-                    <option>Location</option>
-                    <option>Library</option>
-                    <option>Cafeteria</option>
-                    <option>Block B</option>
+
+                <!-- Location Filter -->
+                <select id="locationFilter">
+                    <option value="">All Locations</option>
+                    <option value="Library">Library</option>
+                    <option value="Cafeteria">Cafeteria</option>
+                    <option value="Block B">Block B</option>
                 </select>
 
-                <input type="date">
 
+                <!-- Date Filter -->
+                <input
+                    type="date"
+                    id="dateFilter"
+                >
+
+
+                <!-- Buttons -->
                 <button class="apply">Apply Filters</button>
+
                 <button class="clear">Clear</button>
+
             </div>
+
         </section>
 
+
+        <!-- Item Listing Heading -->
         <h1>Lost Items</h1>
 
+
+        <!-- Item Listing Cards -->
         <section class="item-list">
 
-            <div class="item-card">
+
+            <!-- Item 1 -->
+            <div class="item-card" data-date="2025-01-15">
+
                 <span class="status">Open</span>
+
                 <div class="item-image">👜</div>
+
                 <p><strong>Item:</strong> Black Bag</p>
+
                 <p><strong>Category:</strong> Bag</p>
+
                 <p><strong>Location:</strong> Library</p>
+
                 <p><strong>Date:</strong> Jan 15, 2025</p>
+
                 <button class="details">View Details</button>
+
             </div>
 
-            <div class="item-card">
+
+            <!-- Item 2 -->
+            <div class="item-card" data-date="2025-01-14">
+
                 <span class="status">Open</span>
+
                 <div class="item-image">🎧</div>
+
                 <p><strong>Item:</strong> AirPods</p>
+
                 <p><strong>Category:</strong> Electronics</p>
+
                 <p><strong>Location:</strong> Cafeteria</p>
+
                 <p><strong>Date:</strong> Jan 14, 2025</p>
+
                 <button class="details">View Details</button>
+
             </div>
 
-            <div class="item-card">
+
+            <!-- Item 3 -->
+            <div class="item-card" data-date="2025-01-13">
+
                 <span class="status">Open</span>
+
                 <div class="item-image">🪪</div>
+
                 <p><strong>Item:</strong> Student ID Card</p>
+
                 <p><strong>Category:</strong> Documents</p>
+
                 <p><strong>Location:</strong> Block B</p>
+
                 <p><strong>Date:</strong> Jan 13, 2025</p>
+
                 <button class="details">View Details</button>
+
             </div>
+
 
         </section>
 
+
+        <!-- No Results Message -->
+        <p id="noResults" class="no-results">
+            No items found.
+        </p>
+
     </main>
+
+
+    <!-- JavaScript File -->
+    <script src="script.js"></script>
 
 </body>
 </html>

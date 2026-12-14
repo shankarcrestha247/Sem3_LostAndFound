@@ -11,6 +11,7 @@ body {
     color: #171717;
 }
 
+/* Navigation */
 .navbar {
     background: #1755bd;
     color: white;
@@ -18,6 +19,8 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
 }
 
 .logo {
@@ -28,6 +31,7 @@ body {
 nav {
     display: flex;
     gap: 30px;
+    flex-wrap: wrap;
 }
 
 nav a {
@@ -53,10 +57,12 @@ button {
     font-weight: bold;
 }
 
+/* Main */
 .container {
     padding: 40px 6%;
 }
 
+/* Search and Filters */
 .filters {
     margin-bottom: 60px;
 }
@@ -76,14 +82,16 @@ button {
     flex-wrap: wrap;
 }
 
-select, input[type="date"] {
+select,
+input[type="date"] {
     padding: 12px 18px;
     border: 1px solid #ccd2df;
     border-radius: 9px;
     background: white;
 }
 
-.apply, .details {
+.apply,
+.details {
     background: #1755bd;
     color: white;
 }
@@ -92,12 +100,14 @@ select, input[type="date"] {
     background: #e5e9ef;
 }
 
+/* Heading */
 h1 {
     text-align: center;
     margin-bottom: 45px;
     font-size: 30px;
 }
 
+/* Item Cards */
 .item-list {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -109,7 +119,7 @@ h1 {
     padding: 25px;
     border-radius: 13px;
     position: relative;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
 }
 
 .item-image {
@@ -143,19 +153,21 @@ h1 {
     font-size: 16px;
 }
 
+.no-results {
+    display: none;
+    text-align: center;
+    margin-top: 30px;
+    color: #666;
+}
+
+/* Responsive Design */
 @media (max-width: 800px) {
-    .navbar {
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
-    nav {
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
     .item-list {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    .search {
+        width: 100%;
     }
 }
 
@@ -164,7 +176,7 @@ h1 {
         grid-template-columns: 1fr;
     }
 
-    .search {
-        width: 100%;
+    .navbar {
+        flex-direction: column;
     }
 }
