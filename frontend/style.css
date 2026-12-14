@@ -1,0 +1,170 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f7fc;
+    color: #171717;
+}
+
+.navbar {
+    background: #1755bd;
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+nav {
+    display: flex;
+    gap: 30px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    padding: 10px 0;
+}
+
+nav a.active {
+    border-bottom: 3px solid white;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+}
+
+.logout {
+    background: white;
+    color: #111;
+    font-weight: bold;
+}
+
+.container {
+    padding: 40px 6%;
+}
+
+.filters {
+    margin-bottom: 60px;
+}
+
+.search {
+    width: 55%;
+    padding: 14px;
+    border: 1px solid #ccd2df;
+    border-radius: 10px;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.filter-options {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+select, input[type="date"] {
+    padding: 12px 18px;
+    border: 1px solid #ccd2df;
+    border-radius: 9px;
+    background: white;
+}
+
+.apply, .details {
+    background: #1755bd;
+    color: white;
+}
+
+.clear {
+    background: #e5e9ef;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 45px;
+    font-size: 30px;
+}
+
+.item-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 35px;
+}
+
+.item-card {
+    background: white;
+    padding: 25px;
+    border-radius: 13px;
+    position: relative;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.item-image {
+    background: #e9e5a0;
+    width: 180px;
+    height: 170px;
+    margin: 0 auto 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 75px;
+}
+
+.status {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: #65a914;
+    color: white;
+    padding: 6px 15px;
+    border-radius: 20px;
+}
+
+.item-card p {
+    margin-bottom: 12px;
+}
+
+.details {
+    width: 100%;
+    margin-top: 15px;
+    font-size: 16px;
+}
+
+@media (max-width: 800px) {
+    .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    nav {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .item-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .item-list {
+        grid-template-columns: 1fr;
+    }
+
+    .search {
+        width: 100%;
+    }
+}
