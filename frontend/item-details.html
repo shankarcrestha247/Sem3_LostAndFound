@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Item details – Lost &amp; Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="item-details.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="index.html">Lost &amp; Found</a>
+    <nav class="links">
+      <a href="index.html">Home</a>
+      <a href="lost-items.html">Lost items</a>
+      <a href="found-items.html">Found items</a>
+      <a href="report-item.html">Report item</a>
+    </nav>
+    <a class="nav-btn" href="login.html">Sign in</a>
+  </header>
+
+  <main class="container">
+    <p class="crumbs" id="crumbs"></p>
+
+    <section id="detail" class="detail" hidden>
+      <div class="photo" id="photo"></div>
+
+      <div class="info">
+        <span class="badge" id="badge"></span>
+        <h1 id="title"></h1>
+
+        <dl class="meta">
+          <div><dt>Category</dt><dd id="category"></dd></div>
+          <div><dt id="dateLabel">Date</dt><dd id="date"></dd></div>
+          <div><dt>Location</dt><dd id="location"></dd></div>
+          <div><dt>Item ID</dt><dd id="itemId"></dd></div>
+        </dl>
+
+        <h2>Description</h2>
+        <p class="desc" id="description"></p>
+
+        <div class="reporter">
+          <div class="avatar" id="avatar"></div>
+          <div>
+            <p class="small">Reported by</p>
+            <p class="name" id="reporter"></p>
+          </div>
+        </div>
+
+        <button class="btn" id="claimBtn" type="button"></button>
+
+        <div class="claim-box" id="claimBox" hidden>
+          <p>Send a message to the person who reported this item.
