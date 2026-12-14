@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in – Lost &amp; Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <a class="brand" href="index.html">Lost &amp; Found</a>
+      <div class="hero-copy">
+        <h1>A little help can bring something valuable back home.</h1>
+        <p>A community-powered place to report, search and reconnect.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="card">
+        <h2>Welcome back</h2>
+        <p class="sub">Sign in to continue to your account.</p>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+            <small class="error" id="emailError"></small>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+            <small class="error" id="passwordError"></small>
+          </div>
+
+          <a class="forgot" href="forgot-password.html">Forgot password?</a>
+
+          <button type="submit" class="btn">Sign in</button>
+        </form>
+
+        <p class="signup">Don't have an account? <a href="register.html">Create account</a></p>
+        <a class="admin" href="admin-login.html">Admin demo &rarr;</a>
+        <p class="terms">By continuing, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="login.js"></script>
+</body>
+</html>
