@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Sign Up | Lost & Found</title>
+
+    <link rel="stylesheet" href="styles.css" />
+
+    <script src="register.js" defer></script>
+</head>
+
+<body>
+
+    <main class="signup-layout">
+
+        <!-- LEFT BRAND SECTION -->
+        <section class="brand-panel">
+
+            <h2 class="brand-name">Lost & Found</h2>
+
+            <div class="brand-message">
+
+                <h1>
+                    A little help can bring something valuable back home.
+                </h1>
+
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT SIGNUP SECTION -->
+        <section class="form-panel" aria-labelledby="signup-heading">
+
+            <div class="signup-box">
+
+                <header class="form-header">
+
+                    <h2 id="signup-heading">Sign Up</h2>
+
+                    <p>Create your account to get started</p>
+
+                </header>
+
+
+                <!-- SIGNUP FORM -->
+                <form id="signupForm">
+
+                    <!-- FULL NAME -->
+                    <div class="form-group">
+
+                        <label for="fullName">Full Name</label>
+
+                        <input
+                            type="text"
+                            id="fullName"
+                            name="fullName"
+                            autocomplete="name"
+                            minlength="2"
+                            required
+                        />
+
+                    </div>
+
+
+                    <!-- EMAIL -->
+                    <div class="form-group">
+
+                        <label for="email">Email address</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            autocomplete="email"
+                            required
+                        />
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+                    <div class="form-group">
+
+                        <label for="password">Password</label>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
+                            />
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="password"
+                                aria-label="Show password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CONFIRM PASSWORD -->
+                    <div class="form-group">
+
+                        <label for="confirmPassword">Confirm Password</label>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
+                            />
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="confirmPassword"
+                                aria-label="Show confirm password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FORM MESSAGE -->
+                    <p
+                        id="formMessage"
+                        class="form-message"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+
+                    <!-- BUTTONS -->
+                    <div class="form-actions">
+
+                        <button
+                            class="button signup-button"
+                            type="submit"
+                        >
+                            Sign Up
+                        </button>
+
+                        <a
+                            class="button back-button"
+                            href="login.html"
+                        >
+                            Back
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>
