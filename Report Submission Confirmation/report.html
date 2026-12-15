@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Submission Confirmation | Lost & Found</title>
+
+    <link rel="stylesheet" href="report.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Lost & Found
+        </div>
+
+        <a href="../index.html" class="home-link">
+            <i class="fa-solid fa-house"></i> Home
+        </a>
+    </header>
+
+    <main class="confirmation-container">
+
+        <div class="success-icon">
+            <i class="fa-solid fa-check"></i>
+        </div>
+
+        <h1>Report Submitted Successfully!</h1>
+
+        <p class="subtitle">
+            Thank you for submitting your report.
+            Your report has been received successfully.
+        </p>
+
+        <div class="report-card">
+
+            <h2>Report Details</h2>
+
+            <div class="detail-row">
+                <span>Reference Number</span>
+                <strong id="referenceNumber">LF-2026-001</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Item Name</span>
+                <strong id="itemName">Black Bag</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Report Type</span>
+                <strong id="reportType">Lost Item</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Submission Date</span>
+                <strong id="submissionDate">15 December 2026</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Report Status</span>
+                <strong class="status">Pending</strong>
+            </div>
+
+        </div>
+
+        <p class="notice">
+            <i class="fa-solid fa-circle-info"></i>
+            Please keep your reference number for future enquiries.
+        </p>
+
+        <div class="button-group">
+            <a href="../index.html" class="btn primary-btn">
+                <i class="fa-solid fa-house"></i> Back to Home
+            </a>
+
+            <button onclick="window.print()" class="btn secondary-btn">
+                <i class="fa-solid fa-print"></i> Print Confirmation
+            </button>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 Lost & Found System. All rights reserved.</p>
+    </footer>
+
+    <script src="report.js"></script>
+
+</body>
+</html>
