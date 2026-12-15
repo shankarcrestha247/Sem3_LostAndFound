@@ -1,173 +1,135 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign Up | Lost & Found</title>
-
-    <link rel="stylesheet" href="styles.css" />
-
-    <script src="register.js" defer></script>
+    <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
 
-    <main class="signup-layout">
+    <main class="signup-page">
 
-        <!-- LEFT BRAND SECTION -->
-        <section class="brand-panel">
-
-            <h2 class="brand-name">Lost & Found</h2>
-
-            <div class="brand-message">
-
-                <h1>
-                    A little help can bring something valuable back home.
-                </h1>
-
+        <section class="left-section">
+            <div class="brand">
+                <span class="brand-mark">L</span>
+                <span>Lost & Found</span>
             </div>
 
+            <div class="welcome-content">
+                <span class="welcome-label">WELCOME TO LOST & FOUND</span>
+
+                <h1>
+                    A little help can<br>
+                    bring something<br>
+                    valuable back home.
+                </h1>
+
+                <p>
+                    Helping people reconnect with their lost belongings,
+                    one discovery at a time.
+                </p>
+            </div>
+
+            <div class="left-footer">
+                <span>Lost something? Let's find it.</span>
+            </div>
         </section>
 
+        <section class="right-section">
 
-        <!-- RIGHT SIGNUP SECTION -->
-        <section class="form-panel" aria-labelledby="signup-heading">
+            <div class="signup-wrapper">
 
-            <div class="signup-box">
+                <div class="form-header">
+                    <h2>Create Account</h2>
+                    <p>Enter your details to get started.</p>
+                </div>
 
-                <header class="form-header">
+                <form id="signupForm" novalidate>
 
-                    <h2 id="signup-heading">Sign Up</h2>
-
-                    <p>Create your account to get started</p>
-
-                </header>
-
-
-                <!-- SIGNUP FORM -->
-                <form id="signupForm">
-
-                    <!-- FULL NAME -->
-                    <div class="form-group">
-
+                    <div class="input-group">
                         <label for="fullName">Full Name</label>
 
                         <input
                             type="text"
                             id="fullName"
-                            name="fullName"
+                            placeholder="Enter your full name"
                             autocomplete="name"
-                            minlength="2"
-                            required
-                        />
+                        >
 
+                        <small id="nameError"></small>
                     </div>
 
-
-                    <!-- EMAIL -->
-                    <div class="form-group">
-
-                        <label for="email">Email address</label>
+                    <div class="input-group">
+                        <label for="email">Email Address</label>
 
                         <input
                             type="email"
                             id="email"
-                            name="email"
+                            placeholder="Enter your email address"
                             autocomplete="email"
-                            required
-                        />
+                        >
 
+                        <small id="emailError"></small>
                     </div>
 
-
-                    <!-- PASSWORD -->
-                    <div class="form-group">
-
+                    <div class="input-group">
                         <label for="password">Password</label>
 
-                        <div class="password-wrapper">
-
+                        <div class="password-field">
                             <input
                                 type="password"
                                 id="password"
-                                name="password"
+                                placeholder="Create a password"
                                 autocomplete="new-password"
-                                minlength="8"
-                                required
-                            />
+                            >
 
                             <button
                                 type="button"
                                 class="toggle-password"
                                 data-target="password"
-                                aria-label="Show password"
                             >
                                 Show
                             </button>
-
                         </div>
 
+                        <small id="passwordError"></small>
                     </div>
 
-
-                    <!-- CONFIRM PASSWORD -->
-                    <div class="form-group">
-
+                    <div class="input-group">
                         <label for="confirmPassword">Confirm Password</label>
 
-                        <div class="password-wrapper">
-
+                        <div class="password-field">
                             <input
                                 type="password"
                                 id="confirmPassword"
-                                name="confirmPassword"
+                                placeholder="Confirm your password"
                                 autocomplete="new-password"
-                                minlength="8"
-                                required
-                            />
+                            >
 
                             <button
                                 type="button"
                                 class="toggle-password"
                                 data-target="confirmPassword"
-                                aria-label="Show confirm password"
                             >
                                 Show
                             </button>
-
                         </div>
 
+                        <small id="confirmError"></small>
                     </div>
 
+                    <div id="formMessage" class="form-message" role="status"></div>
 
-                    <!-- FORM MESSAGE -->
-                    <p
-                        id="formMessage"
-                        class="form-message"
-                        role="status"
-                        aria-live="polite"
-                    ></p>
-
-
-                    <!-- BUTTONS -->
-                    <div class="form-actions">
-
-                        <button
-                            class="button signup-button"
-                            type="submit"
-                        >
-                            Sign Up
+                    <div class="button-group">
+                        <button type="submit" id="signupButton" class="signup-button">
+                            <span>Create Account</span>
+                            <span class="button-arrow">→</span>
                         </button>
 
-                        <a
-                            class="button back-button"
-                            href="login.html"
-                        >
-                            Back
-                        </a>
-
+                        <button type="button" id="backButton" class="back-button">
+                            Back to Login
+                        </button>
                     </div>
 
                 </form>
@@ -178,6 +140,6 @@
 
     </main>
 
+    <script src="register.js"></script>
 </body>
-
 </html>
