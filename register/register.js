@@ -1,225 +1,214 @@
-// GET HTML ELEMENTS
 const signupForm = document.getElementById("signupForm");
+
+const fullName = document.getElementById("fullName");
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const confirmPassword = document.getElementById("confirmPassword");
+
 const formMessage = document.getElementById("formMessage");
-const signupButton = document.querySelector(".signup-button");
-const toggleButtons = document.querySelectorAll(".toggle-password");
+const signupButton = document.getElementById("signupButton");
 
-toggleButtons.forEach(function(button) {
+const nameError = document.getElementById("nameError");
+const emailError = document.getElementById("emailError");
+const passwordError = document.getElementById("passwordError");
+const confirmError = document.getElementById("confirmError");
 
-    button.addEventListener("click", function() {
+function showError(input, error, message) {
+    input.classList.add("invalid");
+    input.classList.remove("valid");
+    error.textContent = message;
+}
 
-        // Get the target password field ID
-        const targetId = button.getAttribute("data-target");
+function showValid(input, error) {
+    input.classList.remove("invalid");
+    input.classList.add("valid");
+    error.textContent = "";
+}
 
-        // Get the actual password input
-        const passwordInput = document.getElementById(targetId);
+function validateName() {
+    const value = fullName.value.trim();
 
+    if (!value) {
+        showError(fullName, nameError, "Full name is required.");
+        return false;
+    }
 
-        // Check whether password is hidden or visible
-        if (passwordInput.type === "password") {
+    if (value.length < 3) {
+        showError(fullName, nameError, "Name must be at least 3 characters.");
+        return false;
+    }
 
-            // Show password
-            passwordInput.type = "text";
+    if (!/^[\p{L}]+(?:[ '-][\p{L}]+)*$/u.test(value)) {
+        showError(fullName, nameError, "Please enter a valid name.");
+        return false;
+    }
 
-            button.textContent = "Hide";
+    showValid(fullName, nameError);
+    return true;
+}
 
-            button.setAttribute("aria-label", "Hide password");
+function validateEmail() {
+    const value = email.value.trim();
+    const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-        }
+    if (!value) {
+        showError(email, emailError, "Email address is required.");
+        return false;
+    }
 
-        else {
+    if (!pattern.test(value)) {
+        showError(email, emailError, "Please enter a valid email address.");
+        return false;
+    }
 
-            // Hide password
-            passwordInput.type = "password";
+    showValid(email, emailError);
+    return true;
+}
 
-            button.textContent = "Show";
+function validatePassword() {
+    const value = password.value;
 
-            button.setAttribute("aria-label", "Show password");
+    if (!value) {
+        showError(password, passwordError, "Password is required.");
+        return false;
+    }
 
-        }
+    if (value.length < 8) {
+        showError(password, passwordError, "Password must be at least 8 characters.");
+        return false;
+    }
 
-    });
+    if (!/[A-Z]/.test(value)) {
+        showError(password, passwordError, "Include an uppercase letter.");
+        return false;
+    }
 
+    if (!/[a-z]/.test(value)) {
+        showError(password, passwordError, "Include a lowercase letter.");
+        return false;
+    }
+
+    if (!/[0-9]/.test(value)) {
+        showError(password, passwordError, "Include a number.");
+        return false;
+    }
+
+    if (!/[^A-Za-z0-9]/.test(value)) {
+        showError(password, passwordError, "Include a special character.");
+        return false;
+    }
+
+    showValid(password, passwordError);
+    return true;
+}
+
+function validateConfirmPassword() {
+    if (!confirmPassword.value) {
+        showError(confirmPassword, confirmError, "Please confirm your password.");
+        return false;
+    }
+
+    if (password.value !== confirmPassword.value) {
+        showError(confirmPassword, confirmError, "Passwords do not match.");
+        return false;
+    }
+
+    showValid(confirmPassword, confirmError);
+    return true;
+}
+
+fullName.addEventListener("input", validateName);
+email.addEventListener("input", validateEmail);
+
+password.addEventListener("input", () => {
+    validatePassword();
+
+    if (confirmPassword.value) {
+        validateConfirmPassword();
+    }
 });
 
+confirmPassword.addEventListener("input", validateConfirmPassword);
 
+document.querySelectorAll(".toggle-password").forEach(button => {
+    button.addEventListener("click", () => {
+        const input = document.getElementById(button.dataset.target);
 
-signupForm.addEventListener("submit", async function(event) {
+        const showPassword = input.type === "password";
 
-    // Prevent automatic page refresh
+        input.type = showPassword ? "text" : "password";
+        button.textContent = showPassword ? "Hide" : "Show";
+    });
+});
+
+signupForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-
-    // GET INPUT VALUES
-
-    const fullName = document.getElementById("fullName").value.trim();
-
-    const email = document.getElementById("email").value.trim();
-
-    const password = document.getElementById("password").value;
-
-    const confirmPassword = document.getElementById("confirmPassword").value;
-
-
-    // CLEAR PREVIOUS MESSAGES
-
+    formMessage.className = "form-message";
     formMessage.textContent = "";
 
-    formMessage.classList.remove("success");
+    const validName = validateName();
+    const validEmail = validateEmail();
+    const validPassword = validatePassword();
+    const validConfirm = validateConfirmPassword();
 
+    if (!validName || !validEmail || !validPassword || !validConfirm) {
+        formMessage.textContent = "Please correct the errors before submitting.";
+        formMessage.classList.add("error");
 
-    
-
-
-    // Check full name
-
-    if (fullName.length < 2) {
-
-        formMessage.textContent = "Please enter a valid full name.";
-
+        signupForm.querySelector(".invalid")?.focus();
         return;
-
     }
 
-
-    // Check password length
-
-    if (password.length < 8) {
-
-        formMessage.textContent = "Password must contain at least 8 characters.";
-
-        return;
-
-    }
-
-
-    // Check whether passwords match
-
-    if (password !== confirmPassword) {
-
-        formMessage.textContent = "Passwords do not match!";
-
-        return;
-
-    }
-
-
-    
-
-    const userData = {
-
-        name: fullName,
-
-        email: email.toLowerCase(),
-
-        password: password
-
-    };
-
-
-    
+    signupButton.disabled = true;
+    signupButton.querySelector("span").textContent = "Creating Account...";
 
     try {
+        const response = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: fullName.value.trim(),
+                email: email.value.trim(),
+                password: password.value
+            })
+        });
 
-        // Disable button while processing
+        const data = await response.json().catch(() => ({}));
 
-        signupButton.disabled = true;
-
-        signupButton.textContent = "Signing Up...";
-
-
-        // Send POST request to backend
-
-        const response = await fetch(
-            "http://localhost:3000/api/auth/register",
-            {
-
-                method: "POST",
-
-                headers: {
-
-                    "Content-Type": "application/json"
-
-                },
-
-                credentials: "include",
-
-                body: JSON.stringify(userData)
-
-            }
-        );
-
-
-        // Get backend response
-
-        const data = await response.json();
-
-
-      
-
-        if (response.ok) {
-
-            // Display success message
-
-            formMessage.textContent = "Registered successfully! Redirecting to login...";
-
-            formMessage.classList.add("success");
-
-
-            // Clear form fields
-
-            signupForm.reset();
-
-
-            // Reset password visibility buttons
-
-            toggleButtons.forEach(function(button) {
-
-                button.textContent = "Show";
-
-            });
-
-
-
-            setTimeout(function() {
-
-                window.location.href = "login.html";
-
-            }, 2000);
-
+        if (!response.ok) {
+            throw new Error(data.message || data.error || "Registration failed. Please try again.");
         }
 
-        else {
+        formMessage.textContent = data.message || "Account created successfully! Redirecting to login...";
+        formMessage.classList.add("success");
 
-            
+        signupForm.reset();
 
-            formMessage.textContent =
-                data.message || data.error || "Registration failed. Please try again.";
+        document.querySelectorAll(".input-group input").forEach(input => {
+            input.classList.remove("valid", "invalid");
+        });
 
-        }
+        document.querySelectorAll(".input-group small").forEach(error => {
+            error.textContent = "";
+        });
 
-    }
+        setTimeout(() => {
+            window.location.href = "login.html";
+        }, 1800);
 
+    } catch (error) {
+        formMessage.textContent = error.message || "Unable to connect to the server.";
+        formMessage.classList.add("error");
 
-   
-
-    catch(error) {
-
-        console.error("Registration error:", error);
-
-        formMessage.textContent =
-            "Unable to connect to server. Please try again.";
-
-    }
-
-
-
-    finally {
-
+    } finally {
         signupButton.disabled = false;
-
-        signupButton.textContent = "Sign Up";
-
+        signupButton.querySelector("span").textContent = "Create Account";
     }
+});
 
+document.getElementById("backButton").addEventListener("click", () => {
+    window.location.href = "login.html";
 });
