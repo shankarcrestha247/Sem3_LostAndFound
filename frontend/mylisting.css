@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", sans-serif; background: #f6f9fc; color: #111; }
+header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; background: #1f5cc8; color: white; padding: 14px 6%; }
+nav { display: flex; flex-wrap: wrap; gap: 36px; }
+nav a { color: white; text-decoration: none; font-size: 13px; }
+nav .active { border-bottom: 2px solid white; }
+.logout { background: white; color: #111; padding: 8px 22px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: bold; }
+main { max-width: 800px; margin: auto; padding: 20px 16px; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+button, select { border: 0; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+select, .blue { background: #1f5cc8; color: white; }
+#cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 36px; margin-top: 80px; }
+.card { background: white; border-radius: 8px; padding: 10px; font-size: 12px; }
+.badges { display: flex; justify-content: space-between; }
+.badges span { background: #3b414b; color: white; border-radius: 10px; padding: 3px 9px; }
+.badges .open { background: #6a9e16; }
+.picture { font-size: 64px; text-align: center; background: #e5dc55; width: 84px; margin: 4px auto 12px; }
+.card p { margin: 6px 24px; }
+.actions { display: flex; justify-content: space-between; margin-top: 30px; }
+.delete { color: red; background: #c8ced8; }
+dialog { border: 0; border-radius: 12px; width: min(360px, 92vw); }
+input, textarea { display: block; width: 100%; margin-bottom: 8px; padding: 8px; }
