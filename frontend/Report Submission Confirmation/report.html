@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report Lost Item | Lost & Found</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">LF <span>Lost & Found</span></div>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html">Lost Items</a>
+      <a href="#">Found Items</a>
+      <a href="report.html" class="active">Report Item</a>
+      <a href="#">My Listing</a>
+    </nav>
+    <button class="btn-logout">Log out</button>
+  </header>
+
+  <main>
+    <h1>Report a Lost Item</h1>
+    <p class="sub">Tell us what you lost so others can help find it</p>
+
+    <form id="reportForm" class="form-card" novalidate>
+      <div class="field"><label for="itemName">Item name *</label>
+        <input id="itemName" name="itemName" type="text" placeholder="e.g. Black leather handbag"><small class="err" data-for="itemName"></small></div>
+
+      <div class="row">
+        <div class="field"><label for="category">Category *</label>
+          <select id="category" name="category"><option value="">Select category</option></select><small class="err" data-for="category"></small></div>
+        <div class="field"><label for="date">Date lost *</label>
+          <input id="date" name="date" type="date"><small class="err" data-for="date"></small></div>
+      </div>
+
+      <div class="field"><label for="location">Location lost *</label>
+        <input id="location" name="location" type="text" placeholder="e.g. Ratnapark bus stop"><small class="err" data-for="location"></small></div>
+
+      <div class="field"><label for="description">Description *</label>
+        <textarea id="description" name="description" rows="4" placeholder="Color, brand, marks, what was inside…"></textarea><small class="err" data-for="description"></small></div>
+
+      <div class="field"><label for="image">Photo (optional, max 5 MB)</label>
+        <input id="image" name="image" type="file" accept="image/*">
+        <img id="preview" alt="" hidden><small class="err" data-for="image"></small></div>
+
+      <div class="row">
+        <div class="field"><label for="contactName">Your name *</label>
+          <input id="contactName" name="contactName" type="text"><small class="err" data-for="contactName"></small></div>
+        <div class="field"><label for="contactEmail">Email *</label>
+          <input id="contactEmail" name="contactEmail" type="email"><small class="err" data-for="contactEmail"></small></div>
+      </div>
+      <div class="field"><label for="contactPhone">Phone (optional)</label>
+        <input id="contactPhone" name="contactPhone" type="tel"><small class="err" data-for="contactPhone"></small></div>
+
+      <p class="err" id="formError" hidden></p>
+      <button type="submit" class="submit" id="submitBtn">Submit Report</button>
+    </form>
+
+    <section id="confirmation" class="form-card confirm" hidden>
+      <div class="tick">✓</div>
+      <h2>Report submitted</h2>
+      <p>Your lost item report has been received and is now listed as <b>Open</b>.</p>
+      <p class="ref">Reference ID: <b id="refId"></b></p>
+      <dl id="summary"></dl>
+      <div class="actions">
+        <a class="submit" href="../index.html">View Lost Items</a>
+        <a class="secondary" href="report.html">Report another</a>
+      </div>
+    </section>
+  </main>
+  <script src="report.js"></script>
+</body>
+</html>
