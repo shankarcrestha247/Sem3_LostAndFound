@@ -3,6 +3,31 @@ const form = document.getElementById('reportForm');
 const dateInput = document.getElementById('date');
 dateInput.max = new Date().toISOString().split('T')[0];
 
+// ---- Lost / Found toggle (?type=found opens the found tab) ----
+let reportType = new URLSearchParams(location.search).get('type') === 'found' ? 'found' : 'lost';
+
+const TEXT = {
+  lost: { title: 'Report a Lost Item', sub: 'Tell us what you lost so others can help find it', date: 'Date lost *', loc: 'Location lost *', btn: 'Submit Lost Report', list: '../index.html', listLabel: 'View Lost Items', done: 'Your lost item report has been received and is now listed as' },
+  found: { title: 'Report a Found Item', sub: 'Tell us what you found so the owner can claim it', date: 'Date found *', loc: 'Location found *', btn: 'Submit Found Report', list: '../found.html', listLabel: 'View Found Items', done: 'Your found item report has been received and is now listed as' },
+};
+
+function applyType() {
+  const t = TEXT[reportType];
+  document.getElementById('pageTitle').textContent = t.title;
+  document.getElementById('pageSub').textContent = t.sub;
+  document.getElementById('dateLabel').textContent = t.date;
+  document.getElementById('locationLabel').textContent = t.loc;
+  document.getElementById('submitBtn').textContent = t.btn;
+  document.getElementById('storedAtField').hidden = reportType !== 'found';
+  document.querySelectorAll('.tab').forEach((b) => {
+    const on = b.dataset.type === reportType;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on);
+  });
+}
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { reportType = b.dataset.type; applyType(); }));
+applyType();
+
 // Load categories
 fetch(`${API}/api/categories`).then((r) => r.json()).then((cats) => {
   const sel = document.getElementById('category');
@@ -35,6 +60,7 @@ function validate(fd) {
   if (v('contactName').length < 2) e.contactName = 'Your name is required';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('contactEmail'))) e.contactEmail = 'A valid email is required';
   if (v('contactPhone') && !/^[0-9+\-\s()]{7,15}$/.test(v('contactPhone'))) e.contactPhone = 'Phone number is invalid';
+  if (reportType === 'found' && v('storedAt').length > 100) e.storedAt = 'Keep this under 100 characters';
   const f = fd.get('image');
   if (f && f.size > 5 * 1024 * 1024) e.image = 'Image must be under 5 MB';
   return e;
@@ -45,14 +71,16 @@ form.addEventListener('submit', async (ev) => {
   const formError = document.getElementById('formError');
   formError.hidden = true;
   const fd = new FormData(form);
+  if (reportType !== 'found') fd.delete('storedAt');
   const errors = validate(fd);
   setErrors(errors);
   if (Object.keys(errors).length) return;
 
   const btn = document.getElementById('submitBtn');
   btn.disabled = true; btn.textContent = 'Submitting…';
+  const endpoint = reportType === 'found' ? '/api/found' : '/api/reports';
   try {
-    const res = await fetch(`${API}/api/reports`, { method: 'POST', body: fd });
+    const res = await fetch(API + endpoint, { method: 'POST', body: fd });
     const data = await res.json();
     if (!res.ok) { setErrors(data.errors || {}); throw new Error('Please fix the highlighted fields.'); }
     showConfirmation(data.report);
@@ -60,14 +88,22 @@ form.addEventListener('submit', async (ev) => {
     formError.textContent = err.message === 'Failed to fetch' ? 'Could not reach the server. Make sure it is running.' : err.message;
     formError.hidden = false;
   } finally {
-    btn.disabled = false; btn.textContent = 'Submit Report';
+    btn.disabled = false; btn.textContent = TEXT[reportType].btn;
   }
 });
 
 function showConfirmation(r) {
+  const t = TEXT[r.type] || TEXT.lost;
   form.hidden = true;
+  document.querySelector('.toggle').hidden = true;
+  document.getElementById('pageTitle').textContent = 'Thank you';
+  document.getElementById('pageSub').textContent = '';
+  document.getElementById('confirmText').innerHTML = t.done + ' <b>Open</b>.';
   document.getElementById('refId').textContent = r.id;
-  const rows = [['Item', r.itemName], ['Category', r.category], ['Location', r.location], ['Date lost', r.date], ['Contact', r.contactEmail]];
+  const link = document.getElementById('viewListLink');
+  link.href = t.list; link.textContent = t.listLabel;
+  const rows = [['Item', r.itemName], ['Category', r.category], ['Location', r.location], ['Date', r.date], ['Contact', r.contactEmail]];
+  if (r.type === 'found' && r.storedAt) rows.push(['Kept at', r.storedAt]);
   const dl = document.getElementById('summary');
   dl.innerHTML = '';
   rows.forEach(([k, v]) => {

@@ -18,3 +18,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-col
 #summary dt{font-weight:600}
 .actions{display:flex;gap:12px;width:100%}
 .actions a{flex:1}
+
+/* Lost / Found toggle */
+.toggle{display:flex;gap:8px;max-width:680px;margin:0 auto 16px}
+.tab{flex:1;padding:10px;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:8px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.tab.active{background:var(--blue);color:#fff}
+[hidden]{display:none !important}
