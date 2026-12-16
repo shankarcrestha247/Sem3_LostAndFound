@@ -1,14 +1,21 @@
 
 const itemModel = require("../models/itemModel");
 
-// GET all items
+// GET all items with search and filters
 const getAllItems = async (req, res) => {
     try {
-        const items = await itemModel.getAllItems();
+        const { search, category, location } = req.query;
+
+        const items = await itemModel.getAllItems({
+            search,
+            category,
+            location
+        });
 
         res.status(200).json({
             success: true,
             message: "Items retrieved successfully",
+            count: items.length,
             data: items
         });
 
