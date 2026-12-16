@@ -1,333 +1,458 @@
-// Database: localStorage
+// Local storage helpers
 
 const load = (key, fallback) => {
-  try {
-    const data = JSON.parse(localStorage.getItem(key));
-    return data ?? fallback;
-  } catch {
-    return fallback;
-  }
+    try {
+        const data = localStorage.getItem(key);
+        return data ? JSON.parse(data) : fallback;
+    } catch {
+        return fallback;
+    }
 };
 
-const save = (key, value) =>
-  localStorage.setItem(key, JSON.stringify(value));
+const save = (key, value) => {
+    localStorage.setItem(key, JSON.stringify(value));
+};
 
 let items = load("myItems", [
-  { id: 1, type: "Lost", name: "Black bag", category: "Bags", location: "Library", date: "2026-12-10" },
-  { id: 2, type: "Lost", name: "Handbag", category: "Bags", location: "Canteen", date: "2026-12-11" },
-  { id: 3, type: "Found", name: "Leather bag", category: "Bags", location: "Parking", date: "2026-12-12" }
+    {
+        id: 1,
+        type: "Lost",
+        name: "Black bag",
+        category: "Bags",
+        location: "Library",
+        date: "2026-12-10"
+    },
+    {
+        id: 2,
+        type: "Lost",
+        name: "Handbag",
+        category: "Bags",
+        location: "Canteen",
+        date: "2026-12-11"
+    },
+    {
+        id: 3,
+        type: "Found",
+        name: "Leather bag",
+        category: "Bags",
+        location: "Parking",
+        date: "2026-12-12"
+    }
 ]);
 
 let claims = load("claims", []);
 let selected = null;
+let editingItem = null;
+let currentPhoto = null;
 
 const $ = id => document.getElementById(id);
 
-let toastTimer;
 
-// Create elements safely
+// Save current listings
+
+function saveItems() {
+    save("myItems", items);
+}
+
+
+// Create HTML elements safely
 
 function make(tag, text, className) {
-  const element = document.createElement(tag);
-  element.textContent = text;
+    const element = document.createElement(tag);
 
-  if (className) element.className = className;
+    element.textContent = text;
 
-  return element;
+    if (className) {
+        element.className = className;
+    }
+
+    return element;
 }
 
-// Notification
 
-function notify(message) {
-  const toast = $("toast");
-
-  toast.textContent = message;
-  toast.classList.add("show");
-
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 2500);
-}
-
-// Show listings
+// Listing display
 
 function showItems() {
-  $("cards").textContent = "";
+    const container = $("cards");
+    container.textContent = "";
 
-  const search = $("search").value.toLowerCase().trim();
-  const filter = $("filter").value;
-  const sort = $("sort").value;
+    const searchValue = $("search").value.trim().toLowerCase();
+    const filterValue = $("filter").value;
+    const sortValue = $("sort").value;
 
-  let filtered = items.filter(item => {
-    const matchesSearch =
-      item.name.toLowerCase().includes(search) ||
-      item.location.toLowerCase().includes(search) ||
-      item.category.toLowerCase().includes(search);
+    let filteredItems = items.filter(item => {
+        const matchesFilter =
+            !filterValue || item.type === filterValue;
 
-    const matchesFilter = !filter || item.type === filter;
+        const searchableText = [
+            item.name,
+            item.category,
+            item.location,
+            item.description
+        ].join(" ").toLowerCase();
 
-    return matchesSearch && matchesFilter;
-  });
+        const matchesSearch = searchableText.includes(searchValue);
 
-  // Sorting
+        return matchesFilter && matchesSearch;
+    });
 
-  filtered.sort((a, b) => {
-    if (sort === "newest") {
-      return new Date(b.date) - new Date(a.date);
-    }
+    filteredItems.sort((a, b) => {
+        if (sortValue === "newest") {
+            return new Date(b.date) - new Date(a.date);
+        }
 
-    if (sort === "oldest") {
-      return new Date(a.date) - new Date(b.date);
-    }
+        if (sortValue === "oldest") {
+            return new Date(a.date) - new Date(b.date);
+        }
 
-    if (sort === "az") {
-      return a.name.localeCompare(b.name);
-    }
+        if (sortValue === "az") {
+            return a.name.localeCompare(b.name);
+        }
 
-    if (sort === "za") {
-      return b.name.localeCompare(a.name);
-    }
+        if (sortValue === "za") {
+            return b.name.localeCompare(a.name);
+        }
 
-    return 0;
-  });
+        return 0;
+    });
 
-  $("empty").hidden = filtered.length !== 0;
+    $("emptyState").hidden = filteredItems.length > 0;
 
-  filtered.forEach(item => {
-    const card = make("div", "", "card");
+    filteredItems.forEach(item => {
+        const card = make("div", "", "card");
 
-    const badges = make("div", "", "badges");
+        const badges = make("div", "", "badges");
 
-    badges.append(
-      make("span", item.type),
-      make("span", item.status === "Claimed" ? "Claimed" : "Open",
-        item.status === "Claimed" ? "claimed" : "open")
-    );
+        badges.append(
+            make("span", item.type),
+            make("span", "Open", "open")
+        );
 
-    card.append(
-      badges,
-      make("div", "👜", "picture"),
-      make("p", "Item: " + item.name),
-      make("p", "Category: " + item.category),
-      make("p", "Location: " + item.location),
-      make("p", "Date: " + item.date)
-    );
+        const picture = make("div", "", "picture");
 
-    // View claims
+        if (item.image) {
+            const image = document.createElement("img");
+            image.src = item.image;
+            image.alt = item.name || "Item photo";
+            picture.append(image);
+        } else {
+            picture.append(make("span", "👜", "placeholder"));
+        }
 
-    const view = make("button", "View Claim", "blue");
+        card.append(badges, picture);
 
-    view.onclick = () => {
-      selected = item;
+        card.append(
+            make("p", "Item: " + (item.name || "Not specified")),
+            make("p", "Category: " + (item.category || "Not specified")),
+            make("p", "Location: " + (item.location || "Not specified")),
+            make("p", "Date: " + (item.date || "Not specified"))
+        );
 
-      $("claimForm").hidden = item.type !== "Found";
-      $("message").textContent = "";
+        if (item.description) {
+            card.append(
+                make("p", "Description: " + item.description)
+            );
+        }
 
-      showClaims();
+        const actions = make("div", "", "actions");
 
-      $("claimBox").showModal();
-    };
+        const view = make("button", "View Claim", "blue");
 
-    // Edit listing
+        view.onclick = () => {
+            selected = item;
 
-    const edit = make("button", "Edit", "blue");
+            $("claimForm").hidden = item.type !== "Found";
+            $("message").textContent = "";
 
-    edit.onclick = () => openEdit(item);
+            showClaims();
 
-    // Delete listing
+            $("claimBox").showModal();
+        };
 
-    const remove = make("button", "Delete", "delete");
+        const edit = make("button", "Edit", "blue");
 
-    remove.onclick = () => {
-      if (!confirm("Are you sure you want to delete this item?")) {
-        return;
-      }
+        edit.onclick = () => openEditModal(item);
 
-      items = items.filter(i => i.id !== item.id);
+        const remove = make("button", "Delete", "delete");
 
-      save("myItems", items);
+        remove.onclick = () => {
+            if (!confirm("Are you sure you want to delete this listing?")) {
+                return;
+            }
 
-      showItems();
+            items = items.filter(i => i !== item);
 
-      notify("Item deleted successfully.");
-    };
+            saveItems();
+            showItems();
+        };
 
-    const actions = make("div", "", "actions");
+        actions.append(view, edit, remove);
+        card.append(actions);
 
-    actions.append(view, edit, remove);
-
-    card.append(actions);
-
-    $("cards").append(card);
-  });
+        container.append(card);
+    });
 }
 
-// Show claim requests
 
-function showClaims() {
-  $("claims").textContent = "";
+// Edit modal
 
-  const list = claims.filter(c => c.itemId === selected.id);
+function openEditModal(item) {
+    editingItem = item;
+    currentPhoto = item.image || null;
 
-  if (!list.length) {
-    $("claims").append(make("li", "No claims yet."));
-  }
+    $("editName").value = item.name || "";
+    $("editCategory").value = item.category || "";
+    $("editLocation").value = item.location || "";
+    $("editDate").value = item.date || "";
+    $("editDescription").value = item.description || "";
 
-  list.forEach(c => {
-    $("claims").append(
-      make("li", `${c.name} (${c.contact}): ${c.proof} [${c.status}]`)
-    );
-  });
+    $("editMessage").textContent = "";
+
+    updatePhotoPreview();
+
+    $("editBox").showModal();
 }
 
-// Submit claim
 
-$("claimForm").onsubmit = event => {
-  event.preventDefault();
+// Update photo preview
 
-  const data = Object.fromEntries(new FormData(event.target));
+function updatePhotoPreview() {
+    const preview = $("photoPreview");
 
-  if (Object.values(data).some(value => !value.trim())) {
-    $("message").textContent = "Please fill in every field.";
-    return;
-  }
+    preview.textContent = "";
 
-  // Prevent duplicate claims from the same contact
+    if (currentPhoto) {
+        const image = document.createElement("img");
+        image.src = currentPhoto;
+        image.alt = "Selected item photo";
 
-  const duplicate = claims.some(c =>
-    c.itemId === selected.id &&
-    c.contact.trim().toLowerCase() === data.contact.trim().toLowerCase()
-  );
+        preview.append(image);
+        $("photoCount").textContent = "1 photo";
+        $("removePhoto").hidden = false;
+    } else {
+        preview.append(make("span", "👜"));
+        $("photoCount").textContent = "0 photos";
+        $("removePhoto").hidden = true;
+    }
+}
 
-  if (duplicate) {
-    $("message").textContent = "You have already submitted a claim for this item.";
-    return;
-  }
 
-  claims.push({
-    ...data,
-    itemId: selected.id,
-    status: "Pending"
-  });
+// Convert selected image to Base64
 
-  save("claims", claims);
+function readImage(file) {
+    return new Promise((resolve, reject) => {
+        if (!file) {
+            resolve(null);
+            return;
+        }
 
-  event.target.reset();
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
 
-  $("message").textContent = "Claim submitted successfully.";
+        if (!allowedTypes.includes(file.type)) {
+            reject(new Error("Please select a JPG, PNG or WEBP image."));
+            return;
+        }
 
-  showClaims();
+        if (file.size > 2 * 1024 * 1024) {
+            reject(new Error("Image size must be less than 2 MB."));
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Unable to read the image."));
+
+        reader.readAsDataURL(file);
+    });
+}
+
+
+// Replace existing photo
+
+$("replacePhoto").onchange = async event => {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    try {
+        currentPhoto = await readImage(file);
+        updatePhotoPreview();
+        $("editMessage").textContent = "";
+    } catch (error) {
+        $("editMessage").textContent = error.message;
+    }
+
+    event.target.value = "";
 };
 
-// Close claim dialog
 
-$("close").onclick = () => {
-  $("claimBox").close();
+// Add a photo
+
+$("addPhoto").onchange = async event => {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    try {
+        currentPhoto = await readImage(file);
+        updatePhotoPreview();
+        $("editMessage").textContent = "";
+    } catch (error) {
+        $("editMessage").textContent = error.message;
+    }
+
+    event.target.value = "";
 };
 
-// Edit listing modal
 
-function openEdit(item) {
-  $("editId").value = item.id;
-  $("editType").value = item.type;
-  $("editName").value = item.name;
-  $("editCategory").value = item.category;
-  $("editLocation").value = item.location;
-  $("editDate").value = item.date;
+// Remove photo
 
-  $("editMessage").textContent = "";
+$("removePhoto").onclick = () => {
+    currentPhoto = null;
+    updatePhotoPreview();
+};
 
-  $("editBox").showModal();
-}
 
 // Save edited listing
 
 $("editForm").onsubmit = event => {
-  event.preventDefault();
+    event.preventDefault();
 
-  const id = Number($("editId").value);
+    if (!editingItem) return;
 
-  const name = $("editName").value.trim();
-  const type = $("editType").value;
-  const category = $("editCategory").value.trim();
-  const location = $("editLocation").value.trim();
-  const date = $("editDate").value;
+    const name = $("editName").value.trim();
+    const category = $("editCategory").value;
+    const location = $("editLocation").value.trim();
+    const date = $("editDate").value;
+    const description = $("editDescription").value.trim();
 
-  if (!name || !category || !location || !date) {
-    $("editMessage").textContent = "Please fill in every field.";
-    return;
-  }
+    if (!name || !category || !location || !date) {
+        $("editMessage").textContent =
+            "Please complete all required fields.";
+        return;
+    }
 
-  const item = items.find(i => i.id === id);
+    editingItem.name = name;
+    editingItem.category = category;
+    editingItem.location = location;
+    editingItem.date = date;
+    editingItem.description = description;
+    editingItem.image = currentPhoto;
 
-  if (!item) {
-    $("editMessage").textContent = "Listing not found.";
-    return;
-  }
+    saveItems();
 
-  if (new Date(date + "T00:00:00") > new Date(new Date().toDateString())) {
-    $("editMessage").textContent = "Date cannot be in the future.";
-    return;
-  }
-
-  item.name = name;
-  item.type = type;
-  item.category = category;
-  item.location = location;
-  item.date = date;
-
-  save("myItems", items);
-
-  $("editBox").close();
-
-  showItems();
-
-  notify("Listing updated successfully.");
-};
-
-// Cancel edit
-
-$("cancelEdit").onclick = () => {
-  $("editBox").close();
-};
-
-// Close modal when clicking outside
-
-$("editBox").addEventListener("click", event => {
-  if (event.target === $("editBox")) {
     $("editBox").close();
-  }
-});
 
-$("claimBox").addEventListener("click", event => {
-  if (event.target === $("claimBox")) {
+    showItems();
+};
+
+
+// Close edit modal
+
+function closeEditModal() {
+    $("editBox").close();
+    $("editForm").reset();
+    $("replacePhoto").value = "";
+    $("addPhoto").value = "";
+
+    editingItem = null;
+}
+
+$("closeEdit").onclick = closeEditModal;
+$("cancelEdit").onclick = closeEditModal;
+
+
+// Claims
+
+function showClaims() {
+    $("claims").textContent = "";
+
+    const list = claims.filter(
+        claim => String(claim.itemId) === String(selected.id)
+    );
+
+    if (!list.length) {
+        $("claims").append(make("li", "No claims yet."));
+        return;
+    }
+
+    list.forEach(claim => {
+        $("claims").append(
+            make(
+                "li",
+                `${claim.name} (${claim.contact}): ${claim.proof} [${claim.status}]`
+            )
+        );
+    });
+}
+
+
+// Submit claim
+
+$("claimForm").onsubmit = event => {
+    event.preventDefault();
+
+    if (!selected) return;
+
+    const data = Object.fromEntries(new FormData(event.target));
+
+    const name = data.name.trim();
+    const contact = data.contact.trim();
+    const proof = data.proof.trim();
+
+    if (!name || !contact || !proof) {
+        $("message").textContent = "Please fill in every field.";
+        return;
+    }
+
+    claims.push({
+        name,
+        contact,
+        proof,
+        itemId: selected.id,
+        status: "Pending"
+    });
+
+    save("claims", claims);
+
+    event.target.reset();
+
+    $("message").textContent = "Claim submitted successfully!";
+    $("message").className = "form-message success";
+
+    showClaims();
+};
+
+
+// Close claim modal
+
+$("closeClaim").onclick = () => {
     $("claimBox").close();
-  }
-});
+};
 
-// Search
+
+// Search, filter and sort
 
 $("search").addEventListener("input", showItems);
+$("filter").addEventListener("change", showItems);
+$("sort").addEventListener("change", showItems);
 
-// Filter
 
-$("filter").onchange = showItems;
-
-// Sort
-
-$("sort").onchange = showItems;
-
-// Clear search and filters
+// Clear filters
 
 $("clear").onclick = () => {
-  $("filter").value = "";
-  $("search").value = "";
-  $("sort").value = "newest";
+    $("search").value = "";
+    $("filter").value = "";
+    $("sort").value = "newest";
 
-  showItems();
+    showItems();
 };
+
 
 // Initial display
 
