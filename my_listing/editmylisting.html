@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Listings | Lost &amp; Found</title>
+  <link rel="stylesheet" href="editmylisting.css">
+</head>
+<body>
+
+  <header>
+    <strong>LF &nbsp; Lost &amp; Found</strong>
+
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Lost Items</a>
+      <a href="#">Found Items</a>
+      <a href="#">Report Item</a>
+      <a href="#" class="active">My Listing</a>
+    </nav>
+
+    <a href="index.html" class="logout">Log out</a>
+  </header>
+
+  <main>
+
+    <div class="top">
+      <div>
+        <h1>My Listings</h1>
+        <p>Items reported as lost or found.</p>
+      </div>
+
+      <div class="controls">
+        <input type="search" id="search" placeholder="Search items...">
+
+        <select id="filter">
+          <option value="">Filter</option>
+          <option value="Lost">Lost</option>
+          <option value="Found">Found</option>
+        </select>
+
+        <select id="sort">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="az">Name A-Z</option>
+          <option value="za">Name Z-A</option>
+        </select>
+
+        <button id="clear">Clear</button>
+      </div>
+    </div>
+
+    <div id="cards"></div>
+
+    <div id="empty" hidden>
+      <h3>No listings found.</h3>
+      <p>Try changing your search or filter.</p>
+    </div>
+
+  </main>
+
+  <!-- Claim Requests Dialog -->
+
+  <dialog id="claimBox">
+    <h2>Claim requests</h2>
+
+    <ul id="claims"></ul>
+
+    <form id="claimForm">
+      <h3>Submit a claim</h3>
+
+      <input name="name" placeholder="Your name" required maxlength="60">
+
+      <input name="contact" placeholder="Phone or email" required maxlength="100">
+
+      <textarea name="proof" placeholder="How can you prove it is yours?" required maxlength="500"></textarea>
+
+      <button class="blue">Submit claim</button>
+    </form>
+
+    <p id="message" role="status"></p>
+
+    <button id="close">Close</button>
+  </dialog>
+
+
+  <!-- Edit Item Dialog -->
+
+  <dialog id="editBox">
+
+    <h2>Edit Item</h2>
+    <p>Update your listing details.</p>
+
+    <form id="editForm">
+
+      <input type="hidden" id="editId">
+
+      <label for="editType">Item Type</label>
+      <select id="editType" required>
+        <option value="Lost">Lost</option>
+        <option value="Found">Found</option>
+      </select>
+
+      <label for="editName">Item Name</label>
+      <input type="text" id="editName" required maxlength="60">
+
+      <label for="editCategory">Category</label>
+      <input type="text" id="editCategory" required maxlength="50">
+
+      <label for="editLocation">Location</label>
+      <input type="text" id="editLocation" required maxlength="100">
+
+      <label for="editDate">Date</label>
+      <input type="date" id="editDate" required>
+
+      <div class="edit-actions">
+        <button type="button" id="cancelEdit">Cancel</button>
+        <button type="submit" class="blue">Save Changes</button>
+      </div>
+
+    </form>
+
+    <p id="editMessage" role="status"></p>
+
+  </dialog>
+
+  <div id="toast" role="status"></div>
+
+  <script src="editmylisting.js"></script>
+
+</body>
+</html>
