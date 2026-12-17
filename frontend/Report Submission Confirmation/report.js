@@ -3,19 +3,21 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const API_URL = "http://localhost:5000/api/reports";
 
-    // Get submitted report information from session storage
+    const urlParams = new URLSearchParams(window.location.search);
+
     const savedReport = JSON.parse(
         sessionStorage.getItem("submittedReport") || "null"
     );
 
-    // Get database ID of the submitted item
-    const reportId = savedReport?.id;
+    const reportId = urlParams.get("id") || savedReport?.id;
 
-    // Display report information
+    const errorMessage = document.getElementById("errorMessage");
+
     async function displayReportDetails() {
 
         if (!reportId) {
-            console.error("Report ID not found in session storage.");
+            errorMessage.textContent =
+                "Report ID is missing. Please access this page after submitting a report.";
             return;
         }
 
@@ -24,7 +26,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             const result = await response.json();
 
             if (!response.ok || !result.success) {
-                throw new Error(result.message || "Unable to retrieve report");
+                throw new Error(result.message || "Report not found");
             }
 
             const report = result.data;
@@ -33,26 +35,33 @@ document.addEventListener("DOMContentLoaded", async function () {
                 report.referenceNumber;
 
             document.getElementById("itemName").textContent =
-                report.itemName || "Not provided";
+                report.itemName;
 
             document.getElementById("reportType").textContent =
-                savedReport.reportType || report.reportType || "Not available";
-
-            const submissionDate = new Date(report.submissionDate);
+                report.reportType;
 
             document.getElementById("submissionDate").textContent =
-                submissionDate.toLocaleDateString("en-GB", {
+                new Date(report.submissionDate).toLocaleDateString("en-GB", {
                     day: "2-digit",
                     month: "long",
                     year: "numeric"
                 });
 
             document.querySelector(".status").textContent =
-                report.status || "Pending";
+                report.status;
+
+            sessionStorage.setItem(
+                "submittedReport",
+                JSON.stringify(report)
+            );
+
+            errorMessage.textContent = "";
 
         } catch (error) {
             console.error("Confirmation error:", error);
-            alert("Unable to load report confirmation details.");
+
+            errorMessage.textContent =
+                "Unable to load confirmation details. Please try again.";
         }
     }
 
