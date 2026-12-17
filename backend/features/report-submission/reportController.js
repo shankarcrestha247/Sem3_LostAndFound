@@ -1,7 +1,67 @@
 
-const { getReportByReference } = require("./reportModel");
+const {
+    createReport,
+    getReportByReference
+} = require("./reportModel");
 
-// Get report confirmation details
+// Submit a new report
+const submitReport = async (req, res) => {
+    try {
+        const { itemName, reportType, submittedBy } = req.body;
+
+        if (
+            typeof itemName !== "string" ||
+            !itemName.trim() ||
+            !["Lost Item", "Found Item"].includes(reportType)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid item name and report type are required"
+            });
+        }
+
+        if (itemName.trim().length > 150) {
+            return res.status(400).json({
+                success: false,
+                message: "Item name must not exceed 150 characters"
+            });
+        }
+
+        const year = new Date().getFullYear();
+        const referenceNumber = `LF-${year}-${Date.now()}`;
+
+        const report = await createReport({
+            referenceNumber,
+            itemName: itemName.trim(),
+            reportType,
+            submittedBy
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Report submitted successfully",
+            data: {
+                id: report.id,
+                referenceNumber: report.reference_number,
+                itemName: report.item_name,
+                reportType: report.report_type,
+                submissionDate: report.submission_date,
+                status: report.status,
+                submittedBy: report.submitted_by
+            }
+        });
+
+    } catch (error) {
+        console.error("Submit report error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to submit report"
+        });
+    }
+};
+
+// Get report confirmation
 const getReportConfirmation = async (req, res) => {
     try {
         const { id } = req.params;
@@ -26,11 +86,13 @@ const getReportConfirmation = async (req, res) => {
             success: true,
             message: "Report confirmation retrieved successfully",
             data: {
+                id: report.id,
                 referenceNumber: report.reference_number,
                 itemName: report.item_name,
                 reportType: report.report_type,
                 submissionDate: report.submission_date,
-                status: report.status
+                status: report.status,
+                submittedBy: report.submitted_by
             }
         });
 
@@ -45,5 +107,6 @@ const getReportConfirmation = async (req, res) => {
 };
 
 module.exports = {
+    submitReport,
     getReportConfirmation
 };
