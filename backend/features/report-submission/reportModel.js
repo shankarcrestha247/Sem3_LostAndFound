@@ -6,15 +6,21 @@ const createReport = async (report) => {
     const {
         referenceNumber,
         itemName,
-        reportType
+        reportType,
+        submittedBy
     } = report;
 
     const result = await pool.query(
         `INSERT INTO reports
-        (reference_number, item_name, report_type)
-        VALUES ($1, $2, $3)
+        (reference_number, item_name, report_type, submitted_by)
+        VALUES ($1, $2, $3, $4)
         RETURNING *`,
-        [referenceNumber, itemName, reportType]
+        [
+            referenceNumber,
+            itemName,
+            reportType,
+            submittedBy || null
+        ]
     );
 
     return result.rows[0];
@@ -29,7 +35,8 @@ const getReportByReference = async (id) => {
             item_name,
             report_type,
             submission_date,
-            status
+            status,
+            submitted_by
          FROM reports
          WHERE id = $1`,
         [id]
