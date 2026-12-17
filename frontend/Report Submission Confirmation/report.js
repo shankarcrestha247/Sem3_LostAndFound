@@ -1,65 +1,61 @@
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
 
-    // Get report details saved during form submission
-    let report = JSON.parse(
-        sessionStorage.getItem("submittedReport")
+    const API_URL = "http://localhost:5000/api/reports";
+
+    // Get submitted report information from session storage
+    const savedReport = JSON.parse(
+        sessionStorage.getItem("submittedReport") || "null"
     );
 
-    // Generate a unique reference number
-    function generateReferenceNumber() {
-        const randomNumber = Math.floor(1000 + Math.random() * 9000);
-        return "LF-" + new Date().getFullYear() + "-" + randomNumber;
-    }
-
-    // Get today's date
-    function getSubmissionDate() {
-        const today = new Date();
-
-        return today.toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric"
-        });
-    }
+    // Get database ID of the submitted item
+    const reportId = savedReport?.id;
 
     // Display report information
-    function displayReportDetails() {
+    async function displayReportDetails() {
 
-        if (!report) {
-            // Demonstration data when no report has been submitted
-            report = {
-                referenceNumber: generateReferenceNumber(),
-                itemName: "Black Bag",
-                reportType: "Lost Item",
-                submissionDate: getSubmissionDate(),
-                status: "Pending"
-            };
+        if (!reportId) {
+            console.error("Report ID not found in session storage.");
+            return;
         }
 
-        // Generate reference number if missing
-        if (!report.referenceNumber) {
-            report.referenceNumber = generateReferenceNumber();
+        try {
+            const response = await fetch(`${API_URL}/${reportId}`);
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to retrieve report");
+            }
+
+            const report = result.data;
+
+            document.getElementById("referenceNumber").textContent =
+                report.referenceNumber;
+
+            document.getElementById("itemName").textContent =
+                report.itemName || "Not provided";
+
+            document.getElementById("reportType").textContent =
+                savedReport.reportType || report.reportType || "Not available";
+
+            const submissionDate = new Date(report.submissionDate);
+
+            document.getElementById("submissionDate").textContent =
+                submissionDate.toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric"
+                });
+
+            document.querySelector(".status").textContent =
+                report.status || "Pending";
+
+        } catch (error) {
+            console.error("Confirmation error:", error);
+            alert("Unable to load report confirmation details.");
         }
-
-        document.getElementById("referenceNumber").textContent =
-            report.referenceNumber;
-
-        document.getElementById("itemName").textContent =
-            report.itemName || "Not provided";
-
-        document.getElementById("reportType").textContent =
-            report.reportType || "Not provided";
-
-        document.getElementById("submissionDate").textContent =
-            report.submissionDate || getSubmissionDate();
-
-        const statusElement = document.querySelector(".status");
-
-        statusElement.textContent = report.status || "Pending";
     }
 
-    // Display confirmation details
-    displayReportDetails();
+    await displayReportDetails();
 
 });
