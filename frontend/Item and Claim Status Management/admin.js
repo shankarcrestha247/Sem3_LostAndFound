@@ -1,48 +1,9 @@
 
-// Item and claim management demonstration data
+const API_BASE_URL = "http://localhost:5000/api";
 
-const items = [
-    {
-        id: 1,
-        name: "Black Bag",
-        category: "Bag",
-        location: "Library",
-        status: "Open"
-    },
-    {
-        id: 2,
-        name: "AirPods",
-        category: "Electronics",
-        location: "Cafeteria",
-        status: "Open"
-    },
-    {
-        id: 3,
-        name: "Student ID Card",
-        category: "Documents",
-        location: "Block B",
-        status: "Returned"
-    }
-];
-
-const claims = [
-    {
-        id: 1,
-        claimant: "John",
-        itemId: 1,
-        itemName: "Black Bag",
-        date: "2026-12-14",
-        status: "Pending"
-    },
-    {
-        id: 2,
-        claimant: "Sarah",
-        itemId: 2,
-        itemName: "AirPods",
-        date: "2026-12-14",
-        status: "Pending"
-    }
-];
+// Store database records
+let items = [];
+let claims = [];
 
 // HTML elements
 const itemTable = document.getElementById("itemTable");
@@ -51,6 +12,30 @@ const claimTable = document.getElementById("claimTable");
 // Get status CSS class
 function statusClass(status) {
     return status.toLowerCase();
+}
+
+// Load items from backend
+async function loadItems() {
+    const response = await fetch(`${API_BASE_URL}/items?limit=100`);
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to load items");
+    }
+
+    items = result.data;
+}
+
+// Load claims from backend
+async function loadClaims() {
+    const response = await fetch(`${API_BASE_URL}/claims`);
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to load claims");
+    }
+
+    claims = result.data;
 }
 
 // Display items
@@ -88,9 +73,8 @@ function displayItems() {
             select.appendChild(option);
         });
 
-        // Prevent reopening an item while it has an approved claim
         const hasApprovedClaim = claims.some(
-            claim => claim.itemId === item.id &&
+            claim => Number(claim.itemId) === Number(item.id) &&
                 claim.status === "Approved"
         );
 
@@ -98,16 +82,42 @@ function displayItems() {
             select.disabled = true;
         }
 
-        select.addEventListener("change", function () {
-            const selectedItem = items.find(
-                current => current.id === Number(this.dataset.id)
-            );
+        select.addEventListener("change", async function () {
+            const selectedStatus = this.value;
+            const previousStatus = item.status;
 
-            if (selectedItem) {
-                selectedItem.status = this.value;
-                displayItems();
-                updateSummary();
+            this.disabled = true;
+
+            try {
+                const response = await fetch(
+                    `${API_BASE_URL}/items/${item.id}/status`,
+                    {
+                        method: "PATCH",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            status: selectedStatus
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "Status update failed");
+                }
+
+                item.status = result.data.status;
+                alert("Item status updated successfully!");
+
+            } catch (error) {
+                item.status = previousStatus;
+                alert(error.message);
             }
+
+            displayItems();
+            updateSummary();
         });
 
         actionCell.appendChild(select);
@@ -124,7 +134,7 @@ function displayItems() {
     });
 }
 
-// Display claim requests
+// Display claims
 function displayClaims() {
     claimTable.innerHTML = "";
 
@@ -138,7 +148,7 @@ function displayClaims() {
         itemCell.textContent = claim.itemName;
 
         const dateCell = document.createElement("td");
-        dateCell.textContent = claim.date;
+        dateCell.textContent = new Date(claim.date).toLocaleDateString();
 
         const statusCell = document.createElement("td");
         const badge = document.createElement("span");
@@ -158,11 +168,11 @@ function displayClaims() {
             rejectButton.textContent = "Reject";
 
             approveButton.addEventListener("click", () => {
-                approveClaim(claim.id);
+                changeClaimStatus(claim.id, "Approved");
             });
 
             rejectButton.addEventListener("click", () => {
-                rejectClaim(claim.id);
+                changeClaimStatus(claim.id, "Rejected");
             });
 
             actionCell.append(approveButton, rejectButton);
@@ -182,51 +192,37 @@ function displayClaims() {
     });
 }
 
-// Approve claim
-function approveClaim(claimId) {
-    const claim = claims.find(c => c.id === claimId);
+// Approve or reject claim
+async function changeClaimStatus(claimId, status) {
+    const confirmed = confirm(`Are you sure you want to ${status.toLowerCase()} this claim?`);
 
-    if (!claim || claim.status !== "Pending") return;
+    if (!confirmed) return;
 
-    const item = items.find(i => i.id === claim.itemId);
+    try {
+        const response = await fetch(
+            `${API_BASE_URL}/claims/${claimId}/status`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ status })
+            }
+        );
 
-    if (!item || item.status !== "Open") {
-        alert("This item is no longer available.");
-        return;
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Claim update failed");
+        }
+
+        alert(result.message);
+
+        await loadDashboard();
+
+    } catch (error) {
+        alert(error.message);
     }
-
-    const alreadyApproved = claims.some(
-        c => c.itemId === claim.itemId &&
-            c.status === "Approved"
-    );
-
-    if (alreadyApproved) {
-        alert("Another claim has already been approved for this item.");
-        return;
-    }
-
-    claim.status = "Approved";
-    item.status = "Claimed";
-
-    alert("Claim approved successfully!");
-
-    displayItems();
-    displayClaims();
-    updateSummary();
-}
-
-// Reject claim
-function rejectClaim(claimId) {
-    const claim = claims.find(c => c.id === claimId);
-
-    if (!claim || claim.status !== "Pending") return;
-
-    claim.status = "Rejected";
-
-    alert("Claim rejected successfully!");
-
-    displayClaims();
-    updateSummary();
 }
 
 // Update summary cards
@@ -243,12 +239,28 @@ function updateSummary() {
         items.filter(item => item.status === "Returned").length;
 }
 
+// Load dashboard data
+async function loadDashboard() {
+    try {
+        await Promise.all([
+            loadItems(),
+            loadClaims()
+        ]);
+
+        displayItems();
+        displayClaims();
+        updateSummary();
+
+    } catch (error) {
+        console.error("Dashboard loading error:", error);
+        alert("Unable to load dashboard data. Please check the backend server and database.");
+    }
+}
+
 // Logout demonstration
 document.getElementById("logoutBtn").addEventListener("click", () => {
     alert("Logout functionality will be connected to authentication.");
 });
 
-// Initial display
-displayItems();
-displayClaims();
-updateSummary();
+// Initial loading
+loadDashboard();
