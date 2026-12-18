@@ -19,6 +19,7 @@ function applyType() {
   document.getElementById('locationLabel').textContent = t.loc;
   document.getElementById('submitBtn').textContent = t.btn;
   document.getElementById('storedAtField').hidden = reportType !== 'found';
+  document.getElementById('questionField').hidden = reportType !== 'found';
   document.querySelectorAll('.tab').forEach((b) => {
     const on = b.dataset.type === reportType;
     b.classList.toggle('active', on);
@@ -61,6 +62,10 @@ function validate(fd) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('contactEmail'))) e.contactEmail = 'A valid email is required';
   if (v('contactPhone') && !/^[0-9+\-\s()]{7,15}$/.test(v('contactPhone'))) e.contactPhone = 'Phone number is invalid';
   if (reportType === 'found' && v('storedAt').length > 100) e.storedAt = 'Keep this under 100 characters';
+  if (reportType === 'found') {
+    const q = v('verificationQuestion');
+    if (q.length < 5) e.verificationQuestion = 'Enter a question only the owner could answer (min 5 characters)';
+  }
   const f = fd.get('image');
   if (f && f.size > 5 * 1024 * 1024) e.image = 'Image must be under 5 MB';
   return e;
@@ -71,7 +76,7 @@ form.addEventListener('submit', async (ev) => {
   const formError = document.getElementById('formError');
   formError.hidden = true;
   const fd = new FormData(form);
-  if (reportType !== 'found') fd.delete('storedAt');
+  if (reportType !== 'found') { fd.delete('storedAt'); fd.delete('verificationQuestion'); }
   const errors = validate(fd);
   setErrors(errors);
   if (Object.keys(errors).length) return;
