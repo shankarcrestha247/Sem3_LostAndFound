@@ -42,6 +42,11 @@
       <div class="field"><label for="location" id="locationLabel">Location lost *</label>
         <input id="location" name="location" type="text" placeholder="e.g. Ratnapark bus stop"><small class="err" data-for="location"></small></div>
 
+      <div class="field" id="questionField" hidden><label for="verificationQuestion">Enter a unique question based on the item *</label>
+        <input id="verificationQuestion" name="verificationQuestion" type="text" maxlength="150" placeholder="e.g. Where was the scratch mark?">
+        <small class="note">This information will not be public. Only someone claiming the item will see it.</small>
+        <small class="err" data-for="verificationQuestion"></small></div>
+
       <div class="field" id="storedAtField" hidden><label for="storedAt">Where is the item now? (optional)</label>
         <input id="storedAt" name="storedAt" type="text" maxlength="100" placeholder="e.g. With me, security desk"><small class="err" data-for="storedAt"></small></div>
 
