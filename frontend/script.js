@@ -1,30 +1,35 @@
 // Lost Items listing page
-const API = location.port === '5000' ? '' : 'http://localhost:5000';
-const PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%23e5ecf3'/><text x='50' y='56' font-size='12' text-anchor='middle' fill='%235b6672'>No image</text></svg>";
-
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let lostItems = [];
 
 async function loadItems() {
   const box = document.getElementById('items');
   try {
-    const res = await fetch(`${API}/api/reports?type=lost`);
-    const items = await res.json();
-    if (!items.length) {
+    const res = await fetch(`${LF_API}/api/reports?type=lost`);
+    lostItems = await res.json();
+    if (!lostItems.length) {
       box.innerHTML = '<p class="empty">No lost items reported yet. Use “Report Item” to add one.</p>';
       return;
     }
-    box.innerHTML = items.map((r) => `
+    box.innerHTML = lostItems.map((r) => `
       <article class="card">
-        <span class="badge">${esc(r.status)}</span>
-        <img src="${r.image ? API + r.image : PLACEHOLDER}" alt="${esc(r.itemName)}">
-        <p><b>Item:</b> ${esc(r.itemName)}</p>
-        <p><b>Category:</b> ${esc(r.category)}</p>
-        <p><b>Location:</b> ${esc(r.location)}</p>
-        <p><b>Date:</b> ${esc(r.date)}</p>
-        <button class="view" onclick="alert('Details page comes in a later sprint. Ref: ${esc(r.id)}')">View Details</button>
+        <span class="badge ${lfEsc(r.status.toLowerCase())}">${lfEsc(r.status)}</span>
+        <img src="${r.image ? LF_API + r.image : LF_PLACEHOLDER}" alt="${lfEsc(r.itemName)}">
+        <p><b>Item:</b> ${lfEsc(r.itemName)}</p>
+        <p><b>Category:</b> ${lfEsc(r.category)}</p>
+        <p><b>Location:</b> ${lfEsc(r.location)}</p>
+        <p><b>Date:</b> ${lfEsc(r.date)}</p>
+        <button class="view" data-id="${lfEsc(r.id)}">View Details</button>
       </article>`).join('');
   } catch (e) {
     box.innerHTML = '<p class="empty">Could not load items. Is the server running?</p>';
   }
 }
+
+document.getElementById('items').addEventListener('click', (e) => {
+  const btn = e.target.closest('.view');
+  if (!btn) return;
+  const item = lostItems.find((x) => x.id === btn.dataset.id);
+  if (item) openDetails(item, 'lost');
+});
+
 loadItems();
