@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", sans-serif; background: #f4f8fc; color: #111; }
+header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; background: #1f5cc8; color: white; padding: 14px 6%; }
+nav { display: flex; flex-wrap: wrap; gap: 36px; }
+nav a { color: white; text-decoration: none; font-size: 13px; }
+nav .active { border-bottom: 2px solid white; }
+.logout { background: white; color: #111; padding: 8px 22px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: bold; }
+main { max-width: 900px; margin: auto; padding: 36px 16px; }
+#search { width: 235px; padding: 6px 12px; border: 0; border-radius: 14px; background: #ddd8d8; }
+.filters { display: flex; gap: 10px; margin-top: 14px; }
+select { border: 0; border-radius: 12px; padding: 5px 10px; background: #ddd8d8; }
+#cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 40px; margin-top: 60px; }
+.card { background: white; border: 1px solid #222; border-radius: 8px; padding: 10px 0 0; font-size: 12px; }
+.picture { width: 80px; margin: 0 auto 10px; font-size: 64px; text-align: center; background: #e5dc55; }
+.card p { margin: 6px 30px; }
+.details { display: block; width: calc(100% - 12px); margin: 14px 6px 6px; padding: 5px; border: 0; border-radius: 8px; background: #1f5cc8; color: white; cursor: pointer; }
+dialog { width: min(425px, 94vw); border: 1px solid #333; border-radius: 12px; padding: 22px; }
+dialog::backdrop { background: #0006; }
+h1 { margin: 0 0 24px; font-size: 22px; }
+label { display: block; margin-top: 18px; font-size: 12px; }
+input[name] { display: block; width: 235px; max-width: 100%; margin-top: 8px; padding: 10px; border: 1px solid #555; border-radius: 6px; }
+.small { margin: 24px 0 4px; font-size: 11px; color: #1f5cc8; }
+#fileName { margin: 4px 0; }
+.upload { padding: 22px; text-align: center; background: #eef5fd; border: 1px solid #dde8f5; color: #1f5cc8; cursor: pointer; margin: 0; }
+#message { min-height: 16px; font-size: 12px; color: #b3362b; }
+.buttons { display: flex; justify-content: space-between; margin-top: 50px; }
+button.back, button.submit { padding: 5px 16px; border: 0; border-radius: 8px; font-size: 14px; cursor: pointer; }
+.back { background: #b9bfcc; }
+.submit { background: #1f5cc8; color: white; }
