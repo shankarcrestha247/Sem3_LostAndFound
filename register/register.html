@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | Lost & Found</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <main class="signup-page">
+
+        <section class="left-section">
+            <div class="brand">
+                <span class="brand-mark">L</span>
+                <span>Lost & Found</span>
+            </div>
+
+            <div class="welcome-content">
+                <span class="welcome-label">WELCOME TO LOST & FOUND</span>
+
+                <h1>
+                    A little help can<br>
+                    bring something<br>
+                    valuable back home.
+                </h1>
+
+                <p>
+                    Helping people reconnect with their lost belongings,
+                    one discovery at a time.
+                </p>
+            </div>
+
+            <div class="left-footer">
+                <span>Lost something? Let's find it.</span>
+            </div>
+        </section>
+
+        <section class="right-section">
+
+            <div class="signup-wrapper">
+
+                <div class="form-header">
+                    <h2>Create Account</h2>
+                    <p>Enter your details to get started.</p>
+                </div>
+
+                <form id="signupForm" novalidate>
+
+                    <div class="input-group">
+                        <label for="fullName">Full Name</label>
+
+                        <input
+                            type="text"
+                            id="fullName"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                        >
+
+                        <small id="nameError"></small>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="email">Email Address</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="Enter your email address"
+                            autocomplete="email"
+                        >
+
+                        <small id="emailError"></small>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password">Password</label>
+
+                        <div class="password-field">
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Create a password"
+                                autocomplete="new-password"
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="password"
+                            >
+                                Show
+                            </button>
+                        </div>
+
+                        <small id="passwordError"></small>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="confirmPassword">Confirm Password</label>
+
+                        <div class="password-field">
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                placeholder="Confirm your password"
+                                autocomplete="new-password"
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="confirmPassword"
+                            >
+                                Show
+                            </button>
+                        </div>
+
+                        <small id="confirmError"></small>
+                    </div>
+
+                    <div id="formMessage" class="form-message" role="status"></div>
+
+                    <div class="button-group">
+                        <button type="submit" id="signupButton" class="signup-button">
+                            <span>Create Account</span>
+                            <span class="button-arrow">→</span>
+                        </button>
+
+                        <button type="button" id="backButton" class="back-button">
+                            Back to Login
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="register.js"></script>
+</body>
+</html>

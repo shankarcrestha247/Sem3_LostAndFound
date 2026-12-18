@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Listings | Lost & Found</title>
+    <link rel="stylesheet" href="editmylisting.css" />
+  </head>
+  <body>
+    <header>
+      <strong class="logo">LF &nbsp; Lost &amp; Found</strong>
+
+      <nav>
+        <a href="#">Home</a>
+        <a href="#">Lost Items</a>
+        <a href="#">Found Items</a>
+        <a href="#">Report Item</a>
+        <a href="#" class="active">My Listing</a>
+      </nav>
+
+      <a href="index.html" class="logout">Log out</a>
+    </header>
+
+    <main>
+      <div class="top">
+        <div>
+          <h1>My Listings</h1>
+          <p>Items reported as lost or found.</p>
+        </div>
+
+        <div class="toolbar">
+          <input type="search" id="search" placeholder="Search listings..." />
+
+          <select id="filter">
+            <option value="">All items</option>
+            <option value="Lost">Lost</option>
+            <option value="Found">Found</option>
+          </select>
+
+          <select id="sort">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="az">Name: A-Z</option>
+            <option value="za">Name: Z-A</option>
+          </select>
+
+          <button id="clear" class="clear-btn">Clear</button>
+        </div>
+      </div>
+
+      <div id="cards" class="cards"></div>
+
+      <div id="emptyState" class="empty-state" hidden>
+        <h3>No listings found</h3>
+        <p>Try changing your search or filter.</p>
+      </div>
+    </main>
+
+    <!-- Edit Item Modal -->
+    <dialog id="editBox" class="modal edit-modal">
+      <div class="modal-header">
+        <div>
+          <h2>Edit item</h2>
+          <p>Update the details and photos for this listing.</p>
+        </div>
+
+        <button type="button" class="icon-close" id="closeEdit">&times;</button>
+      </div>
+
+      <form id="editForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="editName">Item name</label>
+            <input
+              type="text"
+              id="editName"
+              name="name"
+              placeholder="Enter item name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="editCategory">Category</label>
+            <select id="editCategory" name="category" required>
+              <option value="">Choose a category</option>
+              <option>Electronics</option>
+              <option>Bags</option>
+              <option>Books</option>
+              <option>Clothing</option>
+              <option>Accessories</option>
+              <option>Documents</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="editLocation">Location</label>
+            <input
+              type="text"
+              id="editLocation"
+              name="location"
+              placeholder="Where was it lost or found?"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="editDate">Date lost / found</label>
+            <input type="date" id="editDate" name="date" required />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="editDescription">Description</label>
+            <textarea
+              id="editDescription"
+              name="description"
+              placeholder="Add identifying details (colour, brand, marks...)"
+              rows="3"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="photo-section">
+          <div class="photo-heading">
+            <h3>Item photos</h3>
+            <span id="photoCount">0 photos</span>
+          </div>
+
+          <div class="photo-content">
+            <div class="current-photo" id="currentPhoto">
+              <div class="photo-preview" id="photoPreview">
+                <span>👜</span>
+              </div>
+
+              <div class="photo-details">
+                <strong>Current photo</strong>
+
+                <div class="photo-actions">
+                  <label for="replacePhoto" class="text-action">
+                    Replace
+                  </label>
+
+                  <button
+                    type="button"
+                    id="removePhoto"
+                    class="text-action remove-action"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <label for="addPhoto" class="add-photo">
+              <span class="plus-icon">+</span>
+              <strong>Add photo</strong>
+              <small>JPG or PNG</small>
+            </label>
+          </div>
+
+          <input
+            type="file"
+            id="replacePhoto"
+            accept="image/png, image/jpeg, image/webp"
+            hidden
+          />
+
+          <input
+            type="file"
+            id="addPhoto"
+            accept="image/png, image/jpeg, image/webp"
+            hidden
+          />
+
+          <p class="photo-note">You can upload JPG, PNG or WEBP images.</p>
+        </div>
+
+        <p id="editMessage" class="form-message"></p>
+
+        <div class="modal-footer">
+          <button type="button" class="cancel-btn" id="cancelEdit">
+            Cancel
+          </button>
+
+          <button type="submit" class="save-btn">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Claim Modal -->
+    <dialog id="claimBox" class="modal claim-modal">
+      <div class="modal-header">
+        <div>
+          <h2>Claim requests</h2>
+          <p>View requests submitted for this item.</p>
+        </div>
+
+        <button type="button" class="icon-close" id="closeClaim">
+          &times;
+        </button>
+      </div>
+
+      <div class="claim-content">
+        <ul id="claims"></ul>
+
+        <form id="claimForm">
+          <h3>Submit a claim</h3>
+
+          <input type="text" name="name" placeholder="Your name" required />
+
+          <input
+            type="text"
+            name="contact"
+            placeholder="Phone or email"
+            required
+          />
+
+          <textarea
+            name="proof"
+            placeholder="How can you prove it is yours?"
+            rows="3"
+            required
+          ></textarea>
+
+          <button type="submit" class="save-btn">Submit claim</button>
+        </form>
+
+        <p id="message" class="form-message"></p>
+      </div>
+    </dialog>
+
+    <script src="editmylisting.js"></script>
+  </body>
+</html>
