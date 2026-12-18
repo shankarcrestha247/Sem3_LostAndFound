@@ -1,98 +1,87 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Report Submission Confirmation | Lost & Found</title>
-
-    <link rel="stylesheet" href="report.css">
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report Item | Lost & Found</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="report.css">
 </head>
-
 <body>
+  <header class="navbar">
+    <div class="brand">LF <span>Lost & Found</span></div>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html">Lost Items</a>
+      <a href="../found.html">Found Items</a>
+      <a href="report.html" class="active">Report Item</a>
+      <a href="#">My Listing</a>
+    </nav>
+    <button class="btn-logout">Log out</button>
+  </header>
 
-    <header class="navbar">
-        <div class="logo">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            Lost & Found
-        </div>
+  <main>
+    <h1 id="pageTitle">Report a Lost Item</h1>
+    <p class="sub" id="pageSub">Tell us what you lost so others can help find it</p>
 
-        <a href="../index.html" class="home-link">
-            <i class="fa-solid fa-house"></i> Home
-        </a>
-    </header>
+    <div class="toggle" role="tablist" aria-label="Report type">
+      <button type="button" role="tab" class="tab active" data-type="lost" aria-selected="true">I lost something</button>
+      <button type="button" role="tab" class="tab" data-type="found" aria-selected="false">I found something</button>
+    </div>
 
-    <main class="confirmation-container">
+    <form id="reportForm" class="form-card" novalidate>
+      <div class="field"><label for="itemName">Item name *</label>
+        <input id="itemName" name="itemName" type="text" placeholder="e.g. Black leather handbag"><small class="err" data-for="itemName"></small></div>
 
-        <div class="success-icon">
-            <i class="fa-solid fa-check"></i>
-        </div>
+      <div class="row">
+        <div class="field"><label for="category">Category *</label>
+          <select id="category" name="category"><option value="">Select category</option></select><small class="err" data-for="category"></small></div>
+        <div class="field"><label for="date" id="dateLabel">Date lost *</label>
+          <input id="date" name="date" type="date"><small class="err" data-for="date"></small></div>
+      </div>
 
-        <h1>Report Submitted Successfully!</h1>
+      <div class="field"><label for="location" id="locationLabel">Location lost *</label>
+        <input id="location" name="location" type="text" placeholder="e.g. Ratnapark bus stop"><small class="err" data-for="location"></small></div>
 
-        <p class="subtitle">
-            Thank you for submitting your report.
-            Your report has been received successfully.
-        </p>
+      <div class="field" id="questionField" hidden><label for="verificationQuestion">Enter a unique question based on the item *</label>
+        <input id="verificationQuestion" name="verificationQuestion" type="text" maxlength="150" placeholder="e.g. Where was the scratch mark?">
+        <small class="note">This information will not be public. Only someone claiming the item will see it.</small>
+        <small class="err" data-for="verificationQuestion"></small></div>
 
-        <!-- Error message -->
-        <p id="errorMessage" class="notice"></p>
+      <div class="field" id="storedAtField" hidden><label for="storedAt">Where is the item now? (optional)</label>
+        <input id="storedAt" name="storedAt" type="text" maxlength="100" placeholder="e.g. With me, security desk"><small class="err" data-for="storedAt"></small></div>
 
-        <div class="report-card">
+      <div class="field"><label for="description">Description *</label>
+        <textarea id="description" name="description" rows="4" placeholder="Color, brand, marks, what was inside…"></textarea><small class="err" data-for="description"></small></div>
 
-            <h2>Report Details</h2>
+      <div class="field"><label for="image">Photo (optional, max 5 MB)</label>
+        <input id="image" name="image" type="file" accept="image/*">
+        <img id="preview" alt="" hidden><small class="err" data-for="image"></small></div>
 
-            <div class="detail-row">
-                <span>Reference Number</span>
-                <strong id="referenceNumber">Loading...</strong>
-            </div>
+      <div class="row">
+        <div class="field"><label for="contactName">Your name *</label>
+          <input id="contactName" name="contactName" type="text"><small class="err" data-for="contactName"></small></div>
+        <div class="field"><label for="contactEmail">Email *</label>
+          <input id="contactEmail" name="contactEmail" type="email"><small class="err" data-for="contactEmail"></small></div>
+      </div>
+      <div class="field"><label for="contactPhone">Phone (optional)</label>
+        <input id="contactPhone" name="contactPhone" type="tel"><small class="err" data-for="contactPhone"></small></div>
 
-            <div class="detail-row">
-                <span>Item Name</span>
-                <strong id="itemName">Loading...</strong>
-            </div>
+      <p class="err" id="formError" hidden></p>
+      <button type="submit" class="submit" id="submitBtn">Submit Lost Report</button>
+    </form>
 
-            <div class="detail-row">
-                <span>Report Type</span>
-                <strong id="reportType">Loading...</strong>
-            </div>
-
-            <div class="detail-row">
-                <span>Submission Date</span>
-                <strong id="submissionDate">Loading...</strong>
-            </div>
-
-            <div class="detail-row">
-                <span>Report Status</span>
-                <strong class="status">Loading...</strong>
-            </div>
-
-        </div>
-
-        <p class="notice">
-            <i class="fa-solid fa-circle-info"></i>
-            Please keep your reference number for future enquiries.
-        </p>
-
-        <div class="button-group">
-            <a href="../index.html" class="btn primary-btn">
-                <i class="fa-solid fa-house"></i> Back to Home
-            </a>
-
-            <button onclick="window.print()" class="btn secondary-btn">
-                <i class="fa-solid fa-print"></i> Print Confirmation
-            </button>
-        </div>
-
-    </main>
-
-    <footer>
-        <p>© 2026 Lost & Found System. All rights reserved.</p>
-    </footer>
-
-    <script src="report.js"></script>
-
+    <section id="confirmation" class="form-card confirm" hidden>
+      <div class="tick">✓</div>
+      <h2>Report submitted</h2>
+      <p id="confirmText"></p>
+      <p class="ref">Reference ID: <b id="refId"></b></p>
+      <dl id="summary"></dl>
+      <div class="actions">
+        <a class="submit" id="viewListLink" href="../index.html">View Lost Items</a>
+        <a class="secondary" href="report.html">Report another</a>
+      </div>
+    </section>
+  </main>
+  <script src="report.js"></script>
 </body>
 </html>
