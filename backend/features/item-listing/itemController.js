@@ -1,4 +1,6 @@
 
+const pool = require("../../config/db");
+
 const {
     getAllItems: fetchAllItems,
     getItemsCount,
@@ -183,8 +185,62 @@ const createItem = async (req, res) => {
     }
 };
 
+// Update item status
+const updateItemStatus = async (req, res) => {
+    try {
+        const itemId = Number(req.params.id);
+        const { status } = req.body;
+
+        if (!Number.isInteger(itemId) || itemId <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid item ID"
+            });
+        }
+
+        const allowedStatuses = ["Open", "Claimed", "Returned"];
+
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid item status"
+            });
+        }
+
+        const result = await pool.query(
+            `UPDATE items
+             SET status = $1
+             WHERE id = $2
+             RETURNING *`,
+            [status, itemId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Item not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Item status updated successfully",
+            data: result.rows[0]
+        });
+
+    } catch (error) {
+        console.error("Update item status error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update item status"
+        });
+    }
+};
+
 module.exports = {
     getAllItems,
     getItemById,
-    createItem
+    createItem,
+    updateItemStatus
 };
