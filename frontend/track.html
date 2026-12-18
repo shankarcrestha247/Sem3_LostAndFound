@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track Report | Lost &amp; Found</title>
+  <link rel="stylesheet" href="track.css">
+</head>
+<body>
+  <header>
+    <strong><span class="logo">▣</span> LF Lost &amp; Found</strong>
+    <nav><a href="login.html">⌂ Home</a><span class="bar"></span><a href="track.html">⌕ Track Report</a></nav>
+  </header>
+  <main>
+    <div class="icon">⌕</div>
+    <h1>Track Your Report</h1>
+    <p class="lead">Enter your report reference number to check its current status.</p>
+
+    <form id="trackForm" class="box">
+      <label for="ref">Report Reference Number</label>
+      <div class="row">
+        <div class="field"><span>🎫</span><input id="ref" placeholder="e.g. LF-2026-1234" required></div>
+        <button>⌕ Track Report</button>
+      </div>
+      <p id="error" role="alert"></p>
+    </form>
+
+    <section class="box two">
+      <div>
+        <h2><span class="blue">▤</span> Report Information</h2>
+        <dl>
+          <dt><span>◇</span> Reference</dt><dd id="rRef">LF-2026-1234</dd>
+          <dt><span>▣</span> Item</dt><dd id="rItem">Black Bag</dd>
+          <dt><span>≋</span> Report Type</dt><dd id="rType">Lost Item</dd>
+          <dt><span>▦</span> Submitted On</dt><dd id="rDate">15 January 2026</dd>
+          <dt><span>∿</span> Current Status</dt><dd><span id="rStatus" class="pill">Pending</span></dd>
+        </dl>
+      </div>
+      <div class="divider">
+        <h2><span class="blue">▮▮▮</span> Report Progress</h2>
+        <ol id="steps">
+          <li><b>Report Submitted</b><span>Your report has been received.</span></li>
+          <li><b>Under Review</b><span>Waiting for administrator review.</span></li>
+          <li><b>Resolved</b><span>Report successfully resolved.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <p class="note">ⓘ This is an illustrative sample. The status will be updated in real time once your report is reviewed by the administrator.</p>
+  </main>
+  <footer>© 2026 LF Lost &amp; Found. All rights reserved.</footer>
+  <script src="track.js"></script>
+</body>
+</html>
