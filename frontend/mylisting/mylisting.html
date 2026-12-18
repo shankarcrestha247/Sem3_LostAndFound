@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Listings | Lost &amp; Found</title>
+  <link rel="stylesheet" href="mylisting.css">
+</head>
+<body>
+  <header>
+    <strong>LF &nbsp; Lost &amp; Found</strong>
+    <nav><a href="#">Home</a><a href="#">Lost Items</a><a href="#">Found Items</a><a href="#">Report Item</a><a href="#" class="active">My Listing</a></nav>
+    <a href="index.html" class="logout">Log out</a>
+  </header>
+  <main>
+    <div class="top">
+      <div><h1>My Listings</h1><p>Items reported as lost or found.</p></div>
+      <div>
+        <select id="filter"><option value="">Filter</option><option>Lost</option><option>Found</option></select>
+        <button id="clear">Clear</button>
+      </div>
+    </div>
+    <div id="cards"></div>
+  </main>
+  <dialog id="claimBox">
+    <h2>Claim requests</h2>
+    <ul id="claims"></ul>
+    <form id="claimForm">
+      <h3>Submit a claim</h3>
+      <input name="name" placeholder="Your name" required>
+      <input name="contact" placeholder="Phone or email" required>
+      <textarea name="proof" placeholder="How can you prove it is yours?" required></textarea>
+      <button class="blue">Submit claim</button>
+    </form>
+    <p id="message"></p>
+    <button id="close">Close</button>
+  </dialog>
+  <script src="mylisting.js"></script>
+</body>
+</html>
