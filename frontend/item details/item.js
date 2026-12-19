@@ -2,6 +2,12 @@
 document.addEventListener("DOMContentLoaded", () => {
 
     // =====================================
+    // API CONFIGURATION
+    // =====================================
+
+    const API_URL = "http://localhost:5000/api/items";
+
+    // =====================================
     // GET HTML ELEMENTS
     // =====================================
 
@@ -20,47 +26,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const claimBtn = document.getElementById("claimBtn");
     const logoutBtn = document.getElementById("logoutBtn");
 
-    // =====================================
-    // TEMPORARY SAMPLE DATA
-    // =====================================
-
-    const sampleItems = {
-        "LF-001": {
-            id: "LF-001",
-            name: "Black Bag",
-            type: "Lost Item",
-            category: "Bag",
-            location: "Library",
-            date: "2025-01-15",
-            status: "Pending",
-            description: "A black bag reported missing in the library.",
-            image: "../Item Listing Display/images/black-bag.jpg"
-        },
-
-        "LF-002": {
-            id: "LF-002",
-            name: "AirPods",
-            type: "Lost Item",
-            category: "Electronics",
-            location: "Cafeteria",
-            date: "2025-01-14",
-            status: "Open",
-            description: "Wireless AirPods reported missing in the cafeteria.",
-            image: "../Item Listing Display/images/airpods.jpg"
-        },
-
-        "LF-003": {
-            id: "LF-003",
-            name: "Student ID Card",
-            type: "Lost Item",
-            category: "Documents",
-            location: "Block B",
-            date: "2025-01-13",
-            status: "Open",
-            description: "A student identification card reported missing in Block B.",
-            image: "../Item Listing Display/images/student-id.jpg"
-        }
-    };
+    const informationSection =
+        document.querySelector(".information-section");
 
     // =====================================
     // GET ITEM ID FROM URL
@@ -68,9 +35,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const urlParams = new URLSearchParams(window.location.search);
 
-    const selectedId = urlParams.get("id");
+    // Temporary fallback for testing
+    const selectedId = urlParams.get("id") || "1";
 
-    const item = sampleItems[selectedId];
+    console.log("Selected item ID:", selectedId);
+
+    // =====================================
+    // FORMAT DATE
+    // =====================================
+
+    function formatDate(date) {
+
+        if (!date) return "Not available";
+
+        const dateOnly = String(date).slice(0, 10);
+        const parts = dateOnly.split("-");
+
+        if (parts.length !== 3) return dateOnly;
+
+        return new Date(
+            Number(parts[0]),
+            Number(parts[1]) - 1,
+            Number(parts[2])
+        ).toLocaleDateString("en-US", {
+            month: "short",
+            day: "2-digit",
+            year: "numeric"
+        });
+    }
 
     // =====================================
     // DISPLAY ITEM DETAILS
@@ -78,19 +70,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function displayItemDetails(item) {
 
-        itemId.textContent = item.id;
-        itemName.textContent = item.name;
-        itemType.textContent = item.type;
-        itemCategory.textContent = item.category;
-        itemLocation.textContent = item.location;
-        itemDate.textContent = item.date;
-        itemDescription.textContent = item.description;
+        itemId.textContent =
+            `LF-${String(item.id).padStart(3, "0")}`;
 
-        itemStatus.textContent = item.status;
+        itemName.textContent = item.name || "Not available";
+        itemType.textContent = item.type || "Item";
+        itemCategory.textContent = item.category || "Not available";
+        itemLocation.textContent = item.location || "Not available";
+        itemDate.textContent = formatDate(item.date);
 
+        itemDescription.textContent =
+            item.description || "No description available.";
+
+        // Item status
+        const status = String(item.status || "Open");
+
+        itemStatus.textContent = status;
         itemStatus.className = "status";
 
-        const statusClass = item.status.toLowerCase();
+        const statusClass = status.toLowerCase();
 
         if (["pending", "open", "closed"].includes(statusClass)) {
             itemStatus.classList.add(statusClass);
@@ -98,43 +96,92 @@ document.addEventListener("DOMContentLoaded", () => {
             itemStatus.classList.add("pending");
         }
 
-        itemImage.src = item.image;
-        itemImage.alt = item.name;
+        // Item image
+        itemImage.src =
+            item.image ||
+            "https://placehold.co/500x350?text=Item+Image";
 
-        // Handle missing image
+        itemImage.alt = item.name || "Item image";
+
         itemImage.onerror = function () {
             this.onerror = null;
-            this.src = "https://placehold.co/500x350?text=Image+Not+Available";
+            this.src =
+                "https://placehold.co/500x350?text=Image+Not+Available";
         };
 
-        // Show action only for open items
+        // Claim button
         claimBtn.style.display =
-            item.status.toLowerCase() === "open" ? "inline-block" : "none";
+            statusClass === "open" ? "inline-block" : "none";
     }
 
     // =====================================
-    // HANDLE MISSING ITEM
+    // ITEM NOT FOUND
     // =====================================
 
-    if (item) {
+    function displayItemNotFound(message) {
 
-        displayItemDetails(item);
+        informationSection.innerHTML = `
+            <div class="item-not-found">
+                <h2>Item Not Found</h2>
+                <p>${message}</p>
 
-    } else {
-
-        document.querySelector(".information-section").innerHTML = `
-            <h2>Item Not Found</h2>
-            <p>The requested item could not be found.</p>
-            <button id="returnBtn" class="back-btn">
-                Back to Items
-            </button>
+                <button
+                    id="returnBtn"
+                    class="back-btn"
+                    type="button">
+                    Back to Items
+                </button>
+            </div>
         `;
 
         document.getElementById("returnBtn").addEventListener("click", () => {
-            window.location.href = "../Item Listing Display/index.html";
+            window.location.href =
+                "../Item Listing Display/index.html";
         });
+    }
 
-        return;
+    // =====================================
+    // FETCH ITEM FROM BACKEND
+    // =====================================
+
+    async function loadItemDetails() {
+
+        try {
+
+            const response = await fetch(
+                `${API_URL}/${encodeURIComponent(selectedId)}`
+            );
+
+            if (response.status === 404) {
+                displayItemNotFound(
+                    "The requested item could not be found."
+                );
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status}`);
+            }
+
+            const result = await response.json();
+
+            if (!result.data) {
+                displayItemNotFound(
+                    "The requested item could not be found."
+                );
+                return;
+            }
+
+            displayItemDetails(result.data);
+
+        } catch (error) {
+
+            console.error("Error loading item details:", error);
+
+            displayItemNotFound(
+                "Unable to load item details. Please check your backend server."
+            );
+        }
     }
 
     // =====================================
@@ -142,9 +189,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================
 
     backBtn.addEventListener("click", () => {
-
-        window.location.href = "../Item Listing Display/index.html";
-
+        window.location.href =
+            "../Item Listing Display/index.html";
     });
 
     // =====================================
@@ -165,12 +211,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     logoutBtn.addEventListener("click", () => {
 
-        const confirmLogout = confirm("Are you sure you want to log out?");
+        const confirmLogout = confirm(
+            "Are you sure you want to log out?"
+        );
 
         if (confirmLogout) {
-            alert("Logout functionality will be connected to authentication.");
+            alert(
+                "Logout functionality will be connected to authentication."
+            );
         }
 
     });
+
+    // =====================================
+    // LOAD ITEM
+    // =====================================
+
+    loadItemDetails();
 
 });
