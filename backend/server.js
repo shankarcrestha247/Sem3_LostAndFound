@@ -6,7 +6,7 @@ require("dotenv").config();
 // Import routes
 const itemRoutes = require("./features/item-listing/itemRoutes");
 const reportRoutes = require("./features/report-submission/reportRoutes");
-const claimRoutes = require("./features/item and claim status management/claimRoutes");
+const claimRoutes = require("./item and claim status management/claimRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -26,7 +26,7 @@ app.get("/", (req, res) => {
 // Item Listing API
 app.use("/api/items", itemRoutes);
 
-// Report Submission Confirmation API
+// Report Submission API
 app.use("/api/reports", reportRoutes);
 
 // Item and Claim Status Management API

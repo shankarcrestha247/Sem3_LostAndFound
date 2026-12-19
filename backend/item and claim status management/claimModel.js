@@ -1,5 +1,5 @@
 
-const pool = require("../../config/db");
+const pool = require("../config/db");
 
 // Get all claims with their related item details
 const getAllClaims = async () => {
