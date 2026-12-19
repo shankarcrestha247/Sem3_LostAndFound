@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Item Details | Lost & Found</title>
+
+    <link rel="stylesheet" href="item.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+
+        <div class="logo">
+            <span>LF</span>
+            <h2>Lost & Found</h2>
+        </div>
+
+        <nav>
+            <a href="../Item Listing Display/index.html">Home</a>
+            <a href="../Item Listing Display/index.html">Lost Items</a>
+            <a href="../Item Listing Display/index.html">Found Items</a>
+            <a href="#">Report Item</a>
+            <a href="#">My Listing</a>
+        </nav>
+
+        <button class="logout-btn" id="logoutBtn">
+            Log out
+        </button>
+
+    </header>
+
+    <!-- Item Details Section -->
+    <main class="details-container">
+
+        <div class="page-heading">
+            <h1>Item Details</h1>
+            <p>View complete information about the reported item.</p>
+        </div>
+
+        <section class="details-card">
+
+            <!-- Item Image -->
+            <div class="image-section">
+
+                <img
+                    id="itemImage"
+                    src="https://placehold.co/500x350?text=Item+Image"
+                    alt="Reported item"
+                >
+
+                <span id="itemStatus" class="status pending">
+                    Pending
+                </span>
+
+            </div>
+
+            <!-- Item Information -->
+            <div class="information-section">
+
+                <h2 id="itemName">Black Bag</h2>
+
+                <p class="reference">
+                    Reference ID:
+                    <span id="itemId">LF-001</span>
+                </p>
+
+                <div class="details-grid">
+
+                    <div class="detail-field">
+                        <label>Report Type</label>
+                        <p id="itemType">Lost Item</p>
+                    </div>
+
+                    <div class="detail-field">
+                        <label>Category</label>
+                        <p id="itemCategory">Bag</p>
+                    </div>
+
+                    <div class="detail-field">
+                        <label>Location</label>
+                        <p id="itemLocation">Library</p>
+                    </div>
+
+                    <div class="detail-field">
+                        <label>Date Reported</label>
+                        <p id="itemDate">January 15, 2025</p>
+                    </div>
+
+                </div>
+
+                <!-- Description -->
+                <div class="description-section">
+
+                    <h3>Description</h3>
+
+                    <p id="itemDescription">
+                        A black bag reported missing in the library.
+                    </p>
+
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+
+                    <button
+                        type="button"
+                        class="back-btn"
+                        id="backBtn">
+                        Back to Items
+                    </button>
+
+                    <button
+                        type="button"
+                        class="claim-btn"
+                        id="claimBtn">
+                        I found this item
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="item.js"></script>
+
+</body>
+</html>
