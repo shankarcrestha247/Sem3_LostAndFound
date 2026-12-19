@@ -1,7 +1,11 @@
 
 const pool = require("../../config/db");
 
-// Get all items with search, filters, pagination and sorting
+// =====================================
+// GET ALL ITEMS
+// With search, filters, pagination and sorting
+// =====================================
+
 const getAllItems = async (filters = {}) => {
     const {
         search,
@@ -45,10 +49,14 @@ const getAllItems = async (filters = {}) => {
     query += ` OFFSET $${values.length}`;
 
     const result = await pool.query(query, values);
+
     return result.rows;
 };
 
-// Count total matching items
+// =====================================
+// COUNT TOTAL ITEMS
+// =====================================
+
 const getItemsCount = async (filters = {}) => {
     const { search, category, location } = filters;
 
@@ -71,10 +79,14 @@ const getItemsCount = async (filters = {}) => {
     }
 
     const result = await pool.query(query, values);
+
     return Number(result.rows[0].count);
 };
 
-// Get item by ID
+// =====================================
+// GET ITEM BY ID
+// =====================================
+
 const getItemById = async (id) => {
     const result = await pool.query(
         "SELECT * FROM items WHERE id = $1",
@@ -84,20 +96,54 @@ const getItemById = async (id) => {
     return result.rows[0];
 };
 
-// Create a new item
+// =====================================
+// CREATE NEW ITEM
+// =====================================
+
 const createItem = async (item) => {
-    const { name, category, location, date, status } = item;
+    const {
+        name,
+        category,
+        location,
+        date,
+        status,
+        description,
+        image,
+        type
+    } = item;
 
     const result = await pool.query(
         `INSERT INTO items
-        (name, category, location, date, status)
-        VALUES ($1, $2, $3, $4, $5)
+        (
+            name,
+            category,
+            location,
+            date,
+            status,
+            description,
+            image,
+            type
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
         RETURNING *`,
-        [name, category, location, date, status || "Open"]
+        [
+            name,
+            category,
+            location,
+            date,
+            status || "Open",
+            description || null,
+            image || null,
+            type || "Item"
+        ]
     );
 
     return result.rows[0];
 };
+
+// =====================================
+// EXPORT FUNCTIONS
+// =====================================
 
 module.exports = {
     getAllItems,

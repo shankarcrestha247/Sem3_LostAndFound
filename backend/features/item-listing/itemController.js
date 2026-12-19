@@ -8,7 +8,10 @@ const {
     createItem: insertItem
 } = require("./itemModel");
 
-// Get all items
+// =====================================
+// GET ALL ITEMS
+// =====================================
+
 const getAllItems = async (req, res) => {
     try {
         const {
@@ -73,7 +76,10 @@ const getAllItems = async (req, res) => {
     }
 };
 
-// Get item by ID
+// =====================================
+// GET ITEM BY ID
+// =====================================
+
 const getItemById = async (req, res) => {
     try {
         const { id } = req.params;
@@ -109,11 +115,24 @@ const getItemById = async (req, res) => {
     }
 };
 
-// Create item
+// =====================================
+// CREATE ITEM
+// =====================================
+
 const createItem = async (req, res) => {
     try {
-        const { name, category, location, date, status } = req.body;
+        const {
+            name,
+            category,
+            location,
+            date,
+            status,
+            description,
+            image,
+            type
+        } = req.body;
 
+        // Validate required fields
         if (
             typeof name !== "string" ||
             typeof category !== "string" ||
@@ -129,6 +148,7 @@ const createItem = async (req, res) => {
             });
         }
 
+        // Validate field lengths
         if (
             name.trim().length > 150 ||
             category.trim().length > 100 ||
@@ -140,6 +160,7 @@ const createItem = async (req, res) => {
             });
         }
 
+        // Validate date
         if (
             typeof date !== "string" ||
             !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
@@ -152,6 +173,7 @@ const createItem = async (req, res) => {
             });
         }
 
+        // Validate status
         const allowedStatuses = ["Open", "Claimed", "Returned"];
 
         if (status && !allowedStatuses.includes(status)) {
@@ -161,12 +183,61 @@ const createItem = async (req, res) => {
             });
         }
 
+        // Validate optional fields
+        if (
+            description !== undefined &&
+            description !== null &&
+            typeof description !== "string"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Description must be text"
+            });
+        }
+
+        if (
+            image !== undefined &&
+            image !== null &&
+            typeof image !== "string"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Image must be a valid text path or URL"
+            });
+        }
+
+        if (
+            type !== undefined &&
+            type !== null &&
+            typeof type !== "string"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Type must be text"
+            });
+        }
+
+        if (
+            (description && description.length > 2000) ||
+            (image && image.length > 500) ||
+            (type && type.trim().length > 100)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Description, image or type exceeds the allowed length"
+            });
+        }
+
+        // Save item in PostgreSQL
         const newItem = await insertItem({
             name: name.trim(),
             category: category.trim(),
             location: location.trim(),
             date,
-            status
+            status: status || "Open",
+            description: description?.trim() || null,
+            image: image?.trim() || null,
+            type: type?.trim() || "Item"
         });
 
         return res.status(201).json({
@@ -185,7 +256,10 @@ const createItem = async (req, res) => {
     }
 };
 
-// Update item status
+// =====================================
+// UPDATE ITEM STATUS
+// =====================================
+
 const updateItemStatus = async (req, res) => {
     try {
         const itemId = Number(req.params.id);
@@ -237,6 +311,10 @@ const updateItemStatus = async (req, res) => {
         });
     }
 };
+
+// =====================================
+// EXPORT CONTROLLERS
+// =====================================
 
 module.exports = {
     getAllItems,
