@@ -1,6 +1,7 @@
 
 const {
     getAllClaims,
+    createClaim,
     updateClaimStatus
 } = require("./claimModel");
 
@@ -21,6 +22,58 @@ const getClaims = async (req, res) => {
         res.status(500).json({
             success: false,
             message: "Failed to retrieve claims"
+        });
+    }
+};
+
+// Submit a new claim
+const submitClaim = async (req, res) => {
+    try {
+        const itemId = Number(req.body.itemId);
+        const claimant = req.body.claimant?.trim();
+
+        if (!Number.isInteger(itemId) || itemId <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid item ID is required"
+            });
+        }
+
+        if (!claimant || claimant.length > 100) {
+            return res.status(400).json({
+                success: false,
+                message: "Claimant name is required and must not exceed 100 characters"
+            });
+        }
+
+        const claim = await createClaim(itemId, claimant);
+
+        return res.status(201).json({
+            success: true,
+            message: "Claim submitted successfully",
+            data: claim
+        });
+
+    } catch (error) {
+        console.error("Submit claim error:", error.message);
+
+        if (error.message === "Item not found") {
+            return res.status(404).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        if (error.message === "This item is no longer available") {
+            return res.status(409).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to submit claim"
         });
     }
 };
@@ -50,7 +103,7 @@ const changeClaimStatus = async (req, res) => {
             status
         );
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: `Claim ${status.toLowerCase()} successfully`,
             data: updatedClaim
@@ -80,7 +133,7 @@ const changeClaimStatus = async (req, res) => {
             });
         }
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Failed to update claim status"
         });
@@ -89,5 +142,6 @@ const changeClaimStatus = async (req, res) => {
 
 module.exports = {
     getClaims,
+    submitClaim,
     changeClaimStatus
 };

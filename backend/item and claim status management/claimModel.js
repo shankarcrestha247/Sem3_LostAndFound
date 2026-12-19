@@ -19,6 +19,36 @@ const getAllClaims = async () => {
     return result.rows;
 };
 
+// Create a new claim
+const createClaim = async (itemId, claimant) => {
+
+    const itemResult = await pool.query(
+        `SELECT id, status
+         FROM items
+         WHERE id = $1`,
+        [itemId]
+    );
+
+    if (itemResult.rows.length === 0) {
+        throw new Error("Item not found");
+    }
+
+    if (itemResult.rows[0].status !== "Open") {
+        throw new Error("This item is no longer available");
+    }
+
+    const result = await pool.query(
+        `INSERT INTO claims
+            (item_id, claimant, claim_date, status)
+         VALUES ($1, $2, CURRENT_DATE, 'Pending')
+         RETURNING id, item_id AS "itemId",
+                   claimant, claim_date AS date, status`,
+        [itemId, claimant]
+    );
+
+    return result.rows[0];
+};
+
 // Update claim status
 const updateClaimStatus = async (claimId, newStatus) => {
     const client = await pool.connect();
@@ -26,7 +56,6 @@ const updateClaimStatus = async (claimId, newStatus) => {
     try {
         await client.query("BEGIN");
 
-        // Lock the claim while processing
         const claimResult = await client.query(
             `SELECT id, item_id, status
              FROM claims
@@ -45,7 +74,6 @@ const updateClaimStatus = async (claimId, newStatus) => {
             throw new Error("This claim has already been processed");
         }
 
-        // Lock the related item
         const itemResult = await client.query(
             `SELECT id, status
              FROM items
@@ -65,7 +93,6 @@ const updateClaimStatus = async (claimId, newStatus) => {
                 throw new Error("This item is no longer available");
             }
 
-            // Check for another approved claim
             const approvedResult = await client.query(
                 `SELECT id FROM claims
                  WHERE item_id = $1
@@ -108,5 +135,6 @@ const updateClaimStatus = async (claimId, newStatus) => {
 
 module.exports = {
     getAllClaims,
+    createClaim,
     updateClaimStatus
 };
