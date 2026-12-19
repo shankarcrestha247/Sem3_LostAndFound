@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // API CONFIGURATION
     // =====================================
 
-    const API_URL = "http://localhost:5000/api/items";
+    const API_URL = "http://localhost:5000/api/item-details";
 
     // =====================================
     // GET HTML ELEMENTS
@@ -34,9 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================
 
     const urlParams = new URLSearchParams(window.location.search);
-
-    // Temporary fallback for testing
-    const selectedId = urlParams.get("id") || "1";
+    const selectedId = urlParams.get("id");
 
     console.log("Selected item ID:", selectedId);
 
@@ -146,6 +144,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadItemDetails() {
 
+        if (!selectedId || !/^[1-9]\d*$/.test(selectedId)) {
+            displayItemNotFound(
+                "No valid item ID was provided."
+            );
+            return;
+        }
+
         try {
 
             const response = await fetch(
@@ -165,7 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const result = await response.json();
 
-            if (!result.data) {
+            if (!result.success || !result.data) {
                 displayItemNotFound(
                     "The requested item could not be found."
                 );
