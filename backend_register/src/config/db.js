@@ -2,8 +2,6 @@ import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 
-// This backend lives one directory below backend/.env. Resolve the file from
-// this module so `npm run dev` works from the nested backend directory too.
 dotenv.config({ path: fileURLToPath(new URL("../../../.env", import.meta.url)) });
 
 const { Pool, Client } = pg;
@@ -23,7 +21,7 @@ pool.on("error", (err) => {
   console.error("Unexpected database error", err);
 });
 
-// Creates the database (e.g. lost_found) if it doesn't exist yet
+// Creates the database if it doesn't exist yet
 export async function ensureDatabase() {
   if (!/^[A-Za-z0-9_]+$/.test(DB_NAME ?? "")) {
     throw new Error("DB_NAME must contain only letters, numbers, and underscores");
