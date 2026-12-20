@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Claims | Lost & Found</title>
+
+    <link rel="stylesheet" href="claims.css">
+</head>
+
+<body>
+
+    <!-- =====================================
+         NAVIGATION BAR
+    ====================================== -->
+
+    <header class="navbar">
+
+        <div class="logo">
+            <span class="logo-symbol">LF</span>
+            <span>Lost & Found</span>
+        </div>
+
+        <nav class="nav-links">
+            <a href="../index.html">Home</a>
+            <a href="#">Lost Items</a>
+            <a href="#">Found Items</a>
+            <a href="#">Report Item</a>
+            <a href="#">My Listing</a>
+        </nav>
+
+        <button class="logout-btn" id="logoutBtn" type="button">
+            Log out
+        </button>
+
+    </header>
+
+
+    <!-- =====================================
+         MAIN CONTENT
+    ====================================== -->
+
+    <main class="claims-container">
+
+        <!-- Page Heading -->
+
+        <section class="page-heading">
+
+            <h1>My Claims</h1>
+
+            <p>
+                View and manage your item claim requests
+            </p>
+
+        </section>
+
+
+        <!-- =====================================
+             CLAIM SUMMARY CARDS
+        ====================================== -->
+
+        <section class="summary-cards">
+
+            <div class="summary-card total-card">
+
+                <div class="summary-icon">📋</div>
+
+                <div class="summary-info">
+                    <p>Total Claims</p>
+                    <h2 id="totalClaims">0</h2>
+                </div>
+
+            </div>
+
+
+            <div class="summary-card pending-card">
+
+                <div class="summary-icon">🕒</div>
+
+                <div class="summary-info">
+                    <p>Pending</p>
+                    <h2 id="pendingClaims">0</h2>
+                </div>
+
+            </div>
+
+
+            <div class="summary-card reviewed-card">
+
+                <div class="summary-icon">✓</div>
+
+                <div class="summary-info">
+                    <p>Reviewed</p>
+                    <h2 id="reviewedClaims">0</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             SEARCH AND FILTER
+        ====================================== -->
+
+        <section class="filter-section">
+
+            <div class="search-box">
+
+                <span class="search-icon">⌕</span>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search by item name..."
+                >
+
+            </div>
+
+
+            <div class="status-filter">
+
+                <select id="statusFilter">
+
+                    <option value="all">All Status</option>
+
+                    <option value="Pending">Pending</option>
+
+                    <option value="Approved">Approved</option>
+
+                    <option value="Rejected">Rejected</option>
+
+                </select>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             CLAIMS TABLE
+        ====================================== -->
+
+        <section class="claims-table-section">
+
+            <div class="table-wrapper">
+
+                <table class="claims-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Item</th>
+                            <th>Claimant</th>
+                            <th>Claim Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="claimsTableBody">
+
+                        <!-- Claims will be loaded using JavaScript -->
+
+                        <tr>
+                            <td colspan="5" class="loading-message">
+                                Loading claims...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- No Results Message -->
+
+            <div id="noResults" class="no-results" hidden>
+
+                <h3>No Claims Found</h3>
+
+                <p>
+                    No claim requests match your search.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================
+         JAVASCRIPT
+    ====================================== -->
+
+    <script src="claims.js"></script>
+
+</body>
+
+</html>

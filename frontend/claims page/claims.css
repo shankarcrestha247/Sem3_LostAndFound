@@ -1,0 +1,511 @@
+
+/* =====================================
+   GLOBAL STYLES
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f3f7fc;
+    color: #14213d;
+    min-height: 100vh;
+}
+
+button,
+input,
+select {
+    font-family: inherit;
+}
+
+/* =====================================
+   NAVIGATION BAR
+===================================== */
+
+.navbar {
+    width: 100%;
+    min-height: 76px;
+    background: #2161c5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4%;
+    color: white;
+    gap: 25px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 21px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.logo-symbol {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    transition: opacity 0.2s;
+}
+
+.nav-links a:hover {
+    opacity: 0.75;
+}
+
+.logout-btn {
+    background: white;
+    color: #14213d;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 27px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.logout-btn:hover {
+    background: #eaf1ff;
+}
+
+/* =====================================
+   MAIN CONTAINER
+===================================== */
+
+.claims-container {
+    width: 88%;
+    max-width: 1400px;
+    margin: 45px auto;
+}
+
+/* =====================================
+   PAGE HEADING
+===================================== */
+
+.page-heading {
+    margin-bottom: 38px;
+}
+
+.page-heading h1 {
+    font-size: 36px;
+    font-weight: 700;
+    color: #14213d;
+    margin-bottom: 10px;
+}
+
+.page-heading p {
+    font-size: 19px;
+    color: #64718a;
+}
+
+/* =====================================
+   SUMMARY CARDS
+===================================== */
+
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background: white;
+    border: 1px solid #dce5f2;
+    border-radius: 14px;
+    min-height: 125px;
+    padding: 22px 25px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    box-shadow: 0 3px 8px rgba(30, 60, 100, 0.04);
+}
+
+.summary-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.total-card .summary-icon {
+    background: #e1edff;
+    color: #1760ca;
+}
+
+.pending-card .summary-icon {
+    background: #fff0cc;
+    color: #c78300;
+}
+
+.reviewed-card .summary-icon {
+    background: #dff5e2;
+    color: #16842c;
+}
+
+.summary-info p {
+    color: #27364e;
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.summary-info h2 {
+    font-size: 34px;
+    color: #14213d;
+}
+
+/* =====================================
+   SEARCH AND FILTER
+===================================== */
+
+.filter-section {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 25px;
+}
+
+.search-box {
+    background: white;
+    border: 1px solid #cbd7e8;
+    border-radius: 10px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    flex: 1;
+    max-width: 680px;
+}
+
+.search-icon {
+    font-size: 25px;
+    color: #64718a;
+    margin-right: 12px;
+}
+
+.search-box input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    color: #14213d;
+    background: transparent;
+}
+
+.search-box input::placeholder {
+    color: #7b879b;
+}
+
+.status-filter {
+    width: 270px;
+}
+
+.status-filter select {
+    width: 100%;
+    height: 54px;
+    background: white;
+    border: 1px solid #cbd7e8;
+    border-radius: 10px;
+    padding: 0 18px;
+    font-size: 16px;
+    color: #14213d;
+    cursor: pointer;
+    outline: none;
+}
+
+/* =====================================
+   CLAIMS TABLE
+===================================== */
+
+.claims-table-section {
+    background: white;
+    border: 1px solid #dce5f2;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 3px 8px rgba(30, 60, 100, 0.05);
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.claims-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.claims-table thead {
+    background: #e1ecff;
+}
+
+.claims-table th {
+    padding: 18px 16px;
+    text-align: left;
+    font-size: 16px;
+    color: #14213d;
+    font-weight: 700;
+}
+
+.claims-table th:first-child {
+    border-radius: 9px 0 0 0;
+}
+
+.claims-table th:last-child {
+    border-radius: 0 9px 0 0;
+}
+
+.claims-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 15px;
+    vertical-align: middle;
+}
+
+.claims-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.claims-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* =====================================
+   ITEM INFORMATION
+===================================== */
+
+.item-information {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 220px;
+}
+
+.item-image {
+    width: 85px;
+    height: 75px;
+    border-radius: 12px;
+    background: #f0f2f5;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.item-placeholder {
+    width: 85px;
+    height: 75px;
+    border-radius: 12px;
+    background: #e9effa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+}
+
+.item-name {
+    font-size: 16px;
+    font-weight: bold;
+    color: #14213d;
+    margin-bottom: 6px;
+}
+
+.item-category {
+    font-size: 14px;
+    color: #64718a;
+}
+
+/* =====================================
+   STATUS BADGES
+===================================== */
+
+.status-badge {
+    display: inline-block;
+    padding: 9px 19px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fff0cc;
+    color: #a96b00;
+}
+
+.status-approved {
+    background: #d9f4dc;
+    color: #087b20;
+}
+
+.status-rejected {
+    background: #ffdddd;
+    color: #c52222;
+}
+
+/* =====================================
+   ACTION BUTTONS
+===================================== */
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.view-btn,
+.cancel-btn {
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.view-btn {
+    background: #2161dc;
+    color: white;
+    border: 1px solid #2161dc;
+}
+
+.view-btn:hover {
+    background: #164db5;
+}
+
+.cancel-btn {
+    background: white;
+    color: #2161c5;
+    border: 1.5px solid #2161c5;
+}
+
+.cancel-btn:hover {
+    background: #edf3ff;
+}
+
+/* =====================================
+   LOADING AND EMPTY MESSAGES
+===================================== */
+
+.loading-message {
+    text-align: center;
+    padding: 35px !important;
+    color: #64718a;
+}
+
+.no-results {
+    text-align: center;
+    padding: 45px 20px;
+}
+
+.no-results h3 {
+    font-size: 21px;
+    margin-bottom: 10px;
+}
+
+.no-results p {
+    color: #64718a;
+    font-size: 15px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 1000px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        padding: 18px 4%;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 18px;
+    }
+
+    .summary-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .claims-container {
+        width: 94%;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .navbar {
+        gap: 15px;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+
+    .nav-links {
+        justify-content: flex-start;
+        gap: 14px;
+    }
+
+    .nav-links a {
+        font-size: 13px;
+    }
+
+    .claims-container {
+        margin: 28px auto;
+    }
+
+    .page-heading h1 {
+        font-size: 28px;
+    }
+
+    .page-heading p {
+        font-size: 15px;
+    }
+
+    .filter-section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-box,
+    .status-filter {
+        width: 100%;
+        max-width: none;
+    }
+
+    .summary-card {
+        min-height: 105px;
+    }
+}
