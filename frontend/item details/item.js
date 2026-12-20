@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================
 
     const API_URL = "http://localhost:5000/api/item-details";
+    const CLAIM_API_URL = "http://localhost:5000/api/claims";
 
     // =====================================
     // GET HTML ELEMENTS
@@ -190,6 +191,78 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =====================================
+    // SUBMIT CLAIM
+    // =====================================
+
+    async function submitClaim() {
+
+        const claimant = prompt(
+            "Please enter your full name to submit the claim:"
+        );
+
+        if (claimant === null) {
+            return;
+        }
+
+        const trimmedName = claimant.trim();
+
+        if (!trimmedName) {
+            alert("Please enter your name.");
+            return;
+        }
+
+        if (trimmedName.length > 100) {
+            alert("Your name must not exceed 100 characters.");
+            return;
+        }
+
+        try {
+
+            claimBtn.disabled = true;
+            claimBtn.textContent = "Submitting...";
+
+            const response = await fetch(CLAIM_API_URL, {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    itemId: Number(selectedId),
+                    claimant: trimmedName
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Failed to submit claim."
+                );
+            }
+
+            alert(
+                "Your claim has been submitted successfully!\n\n" +
+                "Claim ID: " + result.data.id +
+                "\nStatus: " + result.data.status
+            );
+
+        } catch (error) {
+
+            console.error("Claim submission error:", error);
+
+            alert(error.message);
+
+        } finally {
+
+            claimBtn.disabled = false;
+            claimBtn.textContent = "Claim Item";
+
+        }
+    }
+
+    // =====================================
     // BACK TO ITEM LISTING
     // =====================================
 
@@ -202,13 +275,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // CLAIM ITEM BUTTON
     // =====================================
 
-    claimBtn.addEventListener("click", () => {
-
-        alert(
-            "Claim request functionality will be connected to the backend."
-        );
-
-    });
+    claimBtn.addEventListener("click", submitClaim);
 
     // =====================================
     // LOGOUT BUTTON

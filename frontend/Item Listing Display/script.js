@@ -16,7 +16,7 @@ const clearButton = document.querySelector(".clear");
 const itemList = document.querySelector(".item-list");
 const noResults = document.querySelector("#noResults");
 
-// Existing modal elements
+// Modal elements
 const itemModal = document.querySelector("#itemModal");
 const closeModal = document.querySelector("#closeModal");
 const backButton = document.querySelector("#backButton");
@@ -87,12 +87,12 @@ async function loadItems() {
         const response = await fetch(API_URL);
 
         if (!response.ok) {
-            throw new Error("Unable to retrieve items");
+            throw new Error(`Server error: ${response.status}`);
         }
 
         const result = await response.json();
 
-        items = result.data || [];
+        items = Array.isArray(result.data) ? result.data : [];
 
         console.log("Items received from backend:", items);
 
@@ -103,7 +103,34 @@ async function loadItems() {
 
         itemList.innerHTML =
             "<p>Unable to load items. Please check your backend server.</p>";
+
+        noResults.style.display = "none";
     }
+}
+
+// =====================================
+// GET ITEM ID
+// =====================================
+
+function getItemId(item) {
+
+    const id = item.id ?? item.item_id;
+
+    if (
+        id === undefined ||
+        id === null ||
+        String(id).trim() === ""
+    ) {
+        return null;
+    }
+
+    const numericId = Number(id);
+
+    if (!Number.isSafeInteger(numericId) || numericId <= 0) {
+        return null;
+    }
+
+    return numericId;
 }
 
 // =====================================
@@ -111,6 +138,7 @@ async function loadItems() {
 // =====================================
 
 function displayItems(itemData) {
+
     itemList.innerHTML = "";
 
     if (itemData.length === 0) {
@@ -121,11 +149,16 @@ function displayItems(itemData) {
     noResults.style.display = "none";
 
     itemData.forEach(item => {
+
         const card = document.createElement("div");
 
         card.className = "item-card";
 
-        card.dataset.id = item.id;
+        const id = getItemId(item);
+
+        if (id !== null) {
+            card.dataset.id = id;
+        }
 
         card.innerHTML = `
             <span class="status">
@@ -174,14 +207,12 @@ function displayItems(itemData) {
 function openItemDetails(item) {
 
     console.log("Selected item:", item);
-    console.log("Selected item ID:", item.id);
 
-    if (
-        item.id === undefined ||
-        item.id === null ||
-        String(item.id).trim() === ""
-    ) {
-        alert("Item ID is missing!");
+    const id = getItemId(item);
+
+    if (id === null) {
+        alert("Item ID is missing. Please check the backend response.");
+        console.error("Invalid item data:", item);
         return;
     }
 
@@ -190,11 +221,11 @@ function openItemDetails(item) {
         window.location.href
     );
 
-    detailsURL.searchParams.set("id", item.id);
+    detailsURL.searchParams.set("id", String(id));
 
-    console.log("Redirecting to:", detailsURL.href);
+    console.log("Opening item details:", detailsURL.href);
 
-    window.location.href = detailsURL.href;
+    window.location.assign(detailsURL.href);
 }
 
 // =====================================
