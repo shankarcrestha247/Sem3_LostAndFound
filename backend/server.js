@@ -4,8 +4,9 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
-const { UPLOAD_DIR, readReports, writeReports, readClaims, writeClaims } = require('./store');
-const { CATEGORIES, DETAIL_TYPES, validateLost, validateFound, validateClaim } = require('./validators');
+const { UPLOAD_DIR, readReports, writeReports, readClaims, writeClaims, readUsers, writeUsers } = require('./store');
+const { CATEGORIES, DETAIL_TYPES, validateLost, validateFound, validateClaim, validateForgot, validateReset } = require('./validators');
+const { RESET_TTL_MS, hashPassword, verifyPassword, newResetToken, hashToken } = require('./auth');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -187,6 +188,77 @@ app.patch('/api/claims/:id', (req, res) => {
   writeClaims(claims);
   writeReports(reports);
   res.json({ success: true, claim: { id: claim.id, status: claim.status, ...(claim.status === 'Approved' ? { claimantEmail: claim.claimantEmail } : {}) }, itemStatus: item.status });
+});
+
+// ---------- Routes: forgot password (Sprint 4) ----------
+// The reset link is built from APP_URL (never from the request's Host header)
+const appUrl = () => (process.env.APP_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
+const FORGOT_MESSAGE = 'If an account exists for that email, a password reset link has been sent.';
+const BAD_LINK = 'This reset link is invalid or has expired. Please request a new one.';
+
+// Max 5 reset requests per email per 15 minutes (counted for unknown emails too)
+const resetAttempts = new Map();
+function tooManyResets(email) {
+  const now = Date.now(), windowMs = 15 * 60 * 1000;
+  const recent = (resetAttempts.get(email) || []).filter((t) => now - t < windowMs);
+  if (recent.length >= 5) { resetAttempts.set(email, recent); return true; }
+  recent.push(now);
+  resetAttempts.set(email, recent);
+  return false;
+}
+
+function findByResetToken(token, users) {
+  if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) return null;
+  const hash = hashToken(token);
+  return users.find((u) => u.resetTokenHash === hash && u.resetExpires > Date.now()) || null;
+}
+
+// Step 1: ask for a reset link. The answer is identical whether or not the account exists.
+app.post('/api/auth/forgot-password', (req, res) => {
+  const errors = validateForgot(req.body || {});
+  if (Object.keys(errors).length) return res.status(400).json({ success: false, errors });
+
+  const email = req.body.email.trim().toLowerCase();
+  if (tooManyResets(email)) return res.status(429).json({ success: false, message: 'Too many requests. Please try again in a few minutes.' });
+
+  const body = { success: true, message: FORGOT_MESSAGE };
+  const users = readUsers();
+  const user = users.find((u) => u.email === email);
+  if (user) {
+    const token = newResetToken();
+    user.resetTokenHash = hashToken(token);
+    user.resetExpires = Date.now() + RESET_TTL_MS;
+    writeUsers(users);
+    const link = `${appUrl()}/login/forgot-password.html?token=${token}`;
+    console.log(`[password reset] link for ${email}: ${link}`); // stands in for the email until a mail service is added
+    if (process.env.DEV_RESET_LINK === 'true') body.devResetLink = link; // for tests only
+  }
+  res.json(body);
+});
+
+// Step 2a: the page checks the link before showing the form
+app.get('/api/auth/reset-password/:token', (req, res) => {
+  if (!findByResetToken(req.params.token, readUsers())) return res.status(400).json({ success: false, message: BAD_LINK });
+  res.json({ success: true });
+});
+
+// Step 2b: set the new password
+app.post('/api/auth/reset-password', (req, res) => {
+  const b = req.body || {};
+  const users = readUsers();
+  const user = findByResetToken(b.token, users);
+  if (!user) return res.status(400).json({ success: false, message: BAD_LINK });
+
+  const errors = validateReset(b);
+  if (!errors.newPassword && verifyPassword(b.newPassword, user)) errors.newPassword = 'New password must be different from your old password.';
+  if (Object.keys(errors).length) return res.status(400).json({ success: false, errors });
+
+  Object.assign(user, hashPassword(b.newPassword));
+  delete user.resetTokenHash; // a link works only once
+  delete user.resetExpires;
+  user.passwordChangedAt = new Date().toISOString();
+  writeUsers(users);
+  res.json({ success: true, message: 'Your password has been updated. You can now sign in.' });
 });
 
 // ---------- Error handler (multer + others) ----------
