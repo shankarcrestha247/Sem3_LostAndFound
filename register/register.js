@@ -12,6 +12,7 @@ const nameError = document.getElementById("nameError");
 const emailError = document.getElementById("emailError");
 const passwordError = document.getElementById("passwordError");
 const confirmError = document.getElementById("confirmError");
+const API_URL = "http://localhost:8000/api/auth";
 
 function showError(input, error, message) {
     input.classList.add("invalid");
@@ -23,6 +24,21 @@ function showValid(input, error) {
     input.classList.remove("invalid");
     input.classList.add("valid");
     error.textContent = "";
+}
+
+
+async function registerUser(name, email, password, confirmPassword) {
+  const response = await fetch(`${API_URL}/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password, confirmPassword }),
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message); // the backend's error message
+  }
+  return data;
 }
 
 function validateName() {
@@ -164,7 +180,9 @@ signupForm.addEventListener("submit", async (event) => {
     signupButton.querySelector("span").textContent = "Creating Account...";
 
     try {
-        const response = await fetch("/api/auth/register", {
+        // The registration page is served separately (for example by Live
+        // Server on port 5500), so send API requests to the backend on port 8000.
+        const response = await fetch(`${API_URL}/register`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
