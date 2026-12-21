@@ -1,4 +1,10 @@
 export function errorHandler(err, req, res, next) {
+  if (err.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({ message: "Image must be 2 MB or smaller" });
+  }
+  if (err.code === "LIMIT_FILE_COUNT" || err.code === "LIMIT_UNEXPECTED_FILE") {
+    return res.status(400).json({ message: "Upload one image using the image field" });
+  }
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ message: "Invalid JSON in request body" });
   }

@@ -3,9 +3,17 @@ const API_URL = "http://localhost:8000/api/items";
 let selected = null;
 let editingItem = null;
 let currentPhoto = null;
+let selectedPhoto = null;
+let removeCurrentPhoto = false;
 let latestRequest = 0;
 
 const $ = id => document.getElementById(id);
+
+function imageUrl(imagePath) {
+    if (!imagePath) return null;
+    if (/^(https?:\/\/|blob:|data:image\/)/i.test(imagePath)) return imagePath;
+    return `http://localhost:8000${imagePath.startsWith("/") ? imagePath : `/${imagePath}`}`;
+}
 
 
 // Create HTML elements safely
@@ -71,7 +79,7 @@ async function showItems() {
 
         if (item.image) {
             const image = document.createElement("img");
-            image.src = item.image;
+            image.src = imageUrl(item.image);
             image.alt = item.name || "Item photo";
             picture.append(image);
         } else {
@@ -145,9 +153,13 @@ async function showItems() {
 }
 
 async function requestJson(url, options = {}) {
+    const isFormData = options.body instanceof FormData;
     const response = await fetch(url, {
         ...options,
-        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+        headers: {
+            ...(isFormData ? {} : { "Content-Type": "application/json" }),
+            ...(options.headers || {})
+        }
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.message || "The server could not complete that request.");
@@ -159,7 +171,9 @@ async function requestJson(url, options = {}) {
 
 function openEditModal(item) {
     editingItem = item;
-    currentPhoto = item.image || null;
+    currentPhoto = imageUrl(item.image);
+    selectedPhoto = null;
+    removeCurrentPhoto = false;
 
     $("editName").value = item.name || "";
     $("editCategory").value = item.category || "";
@@ -199,52 +213,22 @@ function updatePhotoPreview() {
 }
 
 
-// Convert selected image to Base64
-
-function readImage(file) {
-    return new Promise((resolve, reject) => {
-        if (!file) {
-            resolve(null);
-            return;
-        }
-
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ];
-
-        if (!allowedTypes.includes(file.type)) {
-            reject(new Error("Please select a JPG, PNG or WEBP image."));
-            return;
-        }
-
-        if (file.size > 2 * 1024 * 1024) {
-            reject(new Error("Image size must be less than 2 MB."));
-            return;
-        }
-
-        const reader = new FileReader();
-
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error("Unable to read the image."));
-
-        reader.readAsDataURL(file);
-    });
-}
-
-
 async function handlePhotoChange(event) {
     const file = event.target.files[0];
 
     if (!file) return;
 
-    try {
-        currentPhoto = await readImage(file);
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        $("editMessage").textContent = "Please select a JPG, PNG or WEBP image.";
+    } else if (file.size > 2 * 1024 * 1024) {
+        $("editMessage").textContent = "Image size must be 2 MB or smaller.";
+    } else {
+        if (currentPhoto?.startsWith("blob:")) URL.revokeObjectURL(currentPhoto);
+        selectedPhoto = file;
+        currentPhoto = URL.createObjectURL(file);
+        removeCurrentPhoto = false;
         updatePhotoPreview();
         $("editMessage").textContent = "";
-    } catch (error) {
-        $("editMessage").textContent = error.message;
     }
 
     event.target.value = "";
@@ -257,7 +241,10 @@ $("addPhoto").onchange = handlePhotoChange;
 // Remove photo
 
 $("removePhoto").onclick = () => {
+    if (currentPhoto?.startsWith("blob:")) URL.revokeObjectURL(currentPhoto);
     currentPhoto = null;
+    selectedPhoto = null;
+    removeCurrentPhoto = true;
     updatePhotoPreview();
 };
 
@@ -282,18 +269,20 @@ $("editForm").onsubmit = async event => {
     }
 
     try {
+        const formData = new FormData();
+        formData.append("title", name);
+        formData.append("category", category);
+        formData.append("location", location);
+        formData.append("date", date);
+        formData.append("description", description);
+        formData.append("type", editingItem.type.toLowerCase());
+        formData.append("status", $("editStatus").value);
+        formData.append("removeImage", removeCurrentPhoto ? "true" : "false");
+        if (selectedPhoto) formData.append("image", selectedPhoto);
+
         await requestJson(`${API_URL}/${editingItem.id}`, {
             method: "PUT",
-            body: JSON.stringify({
-                title: name,
-                category,
-                location,
-                date,
-                description,
-                type: editingItem.type.toLowerCase(),
-                status: $("editStatus").value,
-                image: currentPhoto
-            })
+            body: formData
         });
         $("editBox").close();
         await showItems();
