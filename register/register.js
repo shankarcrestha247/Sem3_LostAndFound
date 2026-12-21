@@ -27,16 +27,16 @@ function showValid(input, error) {
 }
 
 
-async function registerUser(name, email, password, confirmPassword) {
+async function registerUser(name, email, password) {
   const response = await fetch(`${API_URL}/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, email, password, confirmPassword }),
+    body: JSON.stringify({ name, email, password }),
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.message); // the backend's error message
+    throw new Error(data.message || data.error || "Registration failed. Please try again.");
   }
   return data;
 }
@@ -180,25 +180,11 @@ signupForm.addEventListener("submit", async (event) => {
     signupButton.querySelector("span").textContent = "Creating Account...";
 
     try {
-        // The registration page is served separately (for example by Live
-        // Server on port 5500), so send API requests to the backend on port 8000.
-        const response = await fetch(`${API_URL}/register`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                name: fullName.value.trim(),
-                email: email.value.trim(),
-                password: password.value
-            })
-        });
-
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-            throw new Error(data.message || data.error || "Registration failed. Please try again.");
-        }
+        const data = await registerUser(
+            fullName.value.trim(),
+            email.value.trim(),
+            password.value,
+        );
 
         formMessage.textContent = data.message || "Account created successfully! Redirecting to login...";
         formMessage.classList.add("success");
