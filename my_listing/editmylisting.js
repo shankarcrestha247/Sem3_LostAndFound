@@ -1,58 +1,11 @@
-// Local storage helpers
-
-const load = (key, fallback) => {
-    try {
-        const data = localStorage.getItem(key);
-        return data ? JSON.parse(data) : fallback;
-    } catch {
-        return fallback;
-    }
-};
-
-const save = (key, value) => {
-    localStorage.setItem(key, JSON.stringify(value));
-};
-
-let items = load("myItems", [
-    {
-        id: 1,
-        type: "Lost",
-        name: "Black bag",
-        category: "Bags",
-        location: "Library",
-        date: "2026-12-10"
-    },
-    {
-        id: 2,
-        type: "Lost",
-        name: "Handbag",
-        category: "Bags",
-        location: "Canteen",
-        date: "2026-12-11"
-    },
-    {
-        id: 3,
-        type: "Found",
-        name: "Leather bag",
-        category: "Bags",
-        location: "Parking",
-        date: "2026-12-12"
-    }
-]);
-
-let claims = load("claims", []);
+// Listings and claims are stored by the backend.
+const API_URL = "http://localhost:8000/api/items";
 let selected = null;
 let editingItem = null;
 let currentPhoto = null;
+let latestRequest = 0;
 
 const $ = id => document.getElementById(id);
-
-
-// Save current listings
-
-function saveItems() {
-    save("myItems", items);
-}
 
 
 // Create HTML elements safely
@@ -70,63 +23,49 @@ function make(tag, text, className) {
 }
 
 
-// Listing display
-
-function showItems() {
+// Load and display backend listings using the search, status and sort controls.
+async function showItems() {
     const container = $("cards");
     container.textContent = "";
 
-    const searchValue = $("search").value.trim().toLowerCase();
+    const searchValue = $("search").value.trim();
     const filterValue = $("filter").value;
+    const statusFilter = $("statusFilter").value;
     const sortValue = $("sort").value;
+    const requestId = ++latestRequest;
+    const params = new URLSearchParams();
+    if (searchValue) params.set("search", searchValue);
+    if (filterValue) params.set("type", filterValue.toLowerCase());
+    if (statusFilter) params.set("lifecycleStatus", statusFilter);
+    params.set("sort", sortValue === "oldest" || sortValue === "newest" ? sortValue : sortValue === "za" ? "title_desc" : "title");
+    params.set("limit", "50");
 
-    let filteredItems = items.filter(item => {
-        const matchesFilter =
-            !filterValue || item.type === filterValue;
+    try {
+        const response = await fetch(`${API_URL}?${params.toString()}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || "Could not load listings.");
+        if (requestId !== latestRequest) return;
 
-        const searchableText = [
-            item.name,
-            item.category,
-            item.location,
-            item.description
-        ].join(" ").toLowerCase();
-
-        const matchesSearch = searchableText.includes(searchValue);
-
-        return matchesFilter && matchesSearch;
-    });
-
-    filteredItems.sort((a, b) => {
-        if (sortValue === "newest") {
-            return new Date(b.date) - new Date(a.date);
-        }
-
-        if (sortValue === "oldest") {
-            return new Date(a.date) - new Date(b.date);
-        }
-
-        if (sortValue === "az") {
-            return a.name.localeCompare(b.name);
-        }
-
-        if (sortValue === "za") {
-            return b.name.localeCompare(a.name);
-        }
-
-        return 0;
-    });
-
-    $("emptyState").hidden = filteredItems.length > 0;
-
-    filteredItems.forEach(item => {
+        const filteredItems = (data.items || []).map(item => ({
+            ...item,
+            name: item.title,
+            type: item.type === "lost" ? "Lost" : "Found",
+            itemStatus: item.status || "open"
+        }));
+        $("emptyState").querySelector("h3").textContent = "No listings found";
+        $("emptyState").querySelector("p").textContent = "Try changing your search or filter.";
+        $("emptyState").hidden = filteredItems.length > 0;
+        filteredItems.forEach(item => {
         const card = make("div", "", "card");
 
         const badges = make("div", "", "badges");
 
-        badges.append(
-            make("span", item.type),
-            make("span", "Open", "open")
-        );
+        badges.append(make("span", item.type));
+        badges.append(make(
+            "span",
+            item.itemStatus[0].toUpperCase() + item.itemStatus.slice(1),
+            item.itemStatus,
+        ));
 
         const picture = make("div", "", "picture");
 
@@ -161,8 +100,13 @@ function showItems() {
         view.onclick = () => {
             selected = item;
 
-            $("claimForm").hidden = item.type !== "Found";
-            $("message").textContent = "";
+            const canSubmitClaim = item.type === "Found" && item.itemStatus === "open";
+            $("claimForm").hidden = !canSubmitClaim;
+            $("message").textContent = item.itemStatus === "pending"
+                ? "A claim is already pending for this item."
+                : item.itemStatus === "returned"
+                    ? "This item has been marked returned."
+                    : "";
 
             showClaims();
 
@@ -175,22 +119,39 @@ function showItems() {
 
         const remove = make("button", "Delete", "delete");
 
-        remove.onclick = () => {
+        remove.onclick = async () => {
             if (!confirm("Are you sure you want to delete this listing?")) {
                 return;
             }
-
-            items = items.filter(i => i !== item);
-
-            saveItems();
-            showItems();
+            try {
+                await requestJson(`${API_URL}/${item.id}`, { method: "DELETE" });
+                await showItems();
+            } catch (error) {
+                alert(error.message);
+            }
         };
 
         actions.append(view, edit, remove);
         card.append(actions);
 
         container.append(card);
+        });
+    } catch (error) {
+        if (requestId !== latestRequest) return;
+        $("emptyState").hidden = false;
+        $("emptyState").querySelector("h3").textContent = "Could not load listings";
+        $("emptyState").querySelector("p").textContent = error.message;
+    }
+}
+
+async function requestJson(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
     });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || "The server could not complete that request.");
+    return data;
 }
 
 
@@ -203,6 +164,7 @@ function openEditModal(item) {
     $("editName").value = item.name || "";
     $("editCategory").value = item.category || "";
     $("editLocation").value = item.location || "";
+    $("editStatus").value = item.itemStatus || "open";
     $("editDate").value = item.date || "";
     $("editDescription").value = item.description || "";
 
@@ -272,9 +234,7 @@ function readImage(file) {
 }
 
 
-// Replace existing photo
-
-$("replacePhoto").onchange = async event => {
+async function handlePhotoChange(event) {
     const file = event.target.files[0];
 
     if (!file) return;
@@ -288,26 +248,10 @@ $("replacePhoto").onchange = async event => {
     }
 
     event.target.value = "";
-};
+}
 
-
-// Add a photo
-
-$("addPhoto").onchange = async event => {
-    const file = event.target.files[0];
-
-    if (!file) return;
-
-    try {
-        currentPhoto = await readImage(file);
-        updatePhotoPreview();
-        $("editMessage").textContent = "";
-    } catch (error) {
-        $("editMessage").textContent = error.message;
-    }
-
-    event.target.value = "";
-};
+$("replacePhoto").onchange = handlePhotoChange;
+$("addPhoto").onchange = handlePhotoChange;
 
 
 // Remove photo
@@ -320,7 +264,7 @@ $("removePhoto").onclick = () => {
 
 // Save edited listing
 
-$("editForm").onsubmit = event => {
+$("editForm").onsubmit = async event => {
     event.preventDefault();
 
     if (!editingItem) return;
@@ -337,18 +281,25 @@ $("editForm").onsubmit = event => {
         return;
     }
 
-    editingItem.name = name;
-    editingItem.category = category;
-    editingItem.location = location;
-    editingItem.date = date;
-    editingItem.description = description;
-    editingItem.image = currentPhoto;
-
-    saveItems();
-
-    $("editBox").close();
-
-    showItems();
+    try {
+        await requestJson(`${API_URL}/${editingItem.id}`, {
+            method: "PUT",
+            body: JSON.stringify({
+                title: name,
+                category,
+                location,
+                date,
+                description,
+                type: editingItem.type.toLowerCase(),
+                status: $("editStatus").value,
+                image: currentPhoto
+            })
+        });
+        $("editBox").close();
+        await showItems();
+    } catch (error) {
+        $("editMessage").textContent = error.message;
+    }
 };
 
 
@@ -369,32 +320,34 @@ $("cancelEdit").onclick = closeEditModal;
 
 // Claims
 
-function showClaims() {
-    $("claims").textContent = "";
+async function showClaims() {
+    const listElement = $("claims");
+    listElement.textContent = "";
+    listElement.append(make("li", "Loading claims..."));
 
-    const list = claims.filter(
-        claim => String(claim.itemId) === String(selected.id)
-    );
+    try {
+        const data = await requestJson(`${API_URL}/${selected.id}/claims`);
+        listElement.textContent = "";
+        if (!data.claims.length) {
+            listElement.append(make("li", "No claims yet."));
+            return;
+        }
 
-    if (!list.length) {
-        $("claims").append(make("li", "No claims yet."));
-        return;
+        data.claims.forEach(claim => {
+            listElement.append(
+                make("li", `${claim.name} (${claim.contact}): ${claim.proof} [${claim.status}]`)
+            );
+        });
+    } catch (error) {
+        listElement.textContent = "";
+        listElement.append(make("li", error.message));
     }
-
-    list.forEach(claim => {
-        $("claims").append(
-            make(
-                "li",
-                `${claim.name} (${claim.contact}): ${claim.proof} [${claim.status}]`
-            )
-        );
-    });
 }
 
 
 // Submit claim
 
-$("claimForm").onsubmit = event => {
+$("claimForm").onsubmit = async event => {
     event.preventDefault();
 
     if (!selected) return;
@@ -410,22 +363,25 @@ $("claimForm").onsubmit = event => {
         return;
     }
 
-    claims.push({
-        name,
-        contact,
-        proof,
-        itemId: selected.id,
-        status: "Pending"
-    });
-
-    save("claims", claims);
-
-    event.target.reset();
-
-    $("message").textContent = "Claim submitted successfully!";
-    $("message").className = "form-message success";
-
-    showClaims();
+    const submitButton = event.target.querySelector("button[type='submit']");
+    submitButton.disabled = true;
+    try {
+        await requestJson(`${API_URL}/${selected.id}/claims`, {
+            method: "POST",
+            body: JSON.stringify({ name, contact, proof })
+        });
+        event.target.reset();
+        $("claimForm").hidden = true;
+        $("message").textContent = "Claim submitted successfully!";
+        $("message").className = "form-message success";
+        await showClaims();
+        await showItems();
+    } catch (error) {
+        $("message").textContent = error.message;
+        $("message").className = "form-message error";
+    } finally {
+        submitButton.disabled = false;
+    }
 };
 
 
@@ -440,6 +396,7 @@ $("closeClaim").onclick = () => {
 
 $("search").addEventListener("input", showItems);
 $("filter").addEventListener("change", showItems);
+$("statusFilter").addEventListener("change", showItems);
 $("sort").addEventListener("change", showItems);
 
 
@@ -448,6 +405,7 @@ $("sort").addEventListener("change", showItems);
 $("clear").onclick = () => {
     $("search").value = "";
     $("filter").value = "";
+    $("statusFilter").value = "";
     $("sort").value = "newest";
 
     showItems();
