@@ -1,7 +1,10 @@
 // Sprint 1-4 tests: node backend/test.js
+process.env.DEV_RESET_LINK = 'true'; // lets tests read the reset link from the response
+process.env.APP_URL = 'http://localhost:5000';
 const app = require('./server');
 const fs = require('fs'), path = require('path');
-const { DATA_FILE, CLAIMS_FILE, UPLOAD_DIR } = require('./store');
+const { DATA_FILE, CLAIMS_FILE, USERS_FILE, UPLOAD_DIR, readUsers, writeUsers } = require('./store');
+const { hashPassword, verifyPassword } = require('./auth');
 let passed = 0, failed = 0;
 const ok = (c, name) => { c ? (passed++, console.log('PASS', name)) : (failed++, console.log('FAIL', name)); };
 
@@ -21,7 +24,7 @@ const asFinder = { 'x-user-email': 'finder@example.com' };
 
 const server = app.listen(0, async () => {
   const base = 'http://localhost:' + server.address().port;
-  const backup = [fs.readFileSync(DATA_FILE, 'utf8'), fs.readFileSync(CLAIMS_FILE, 'utf8')];
+  const backup = [fs.readFileSync(DATA_FILE, 'utf8'), fs.readFileSync(CLAIMS_FILE, 'utf8'), fs.readFileSync(USERS_FILE, 'utf8')];
   try {
     let r, j;
     // ---- Sprint 1: lost reports ----
@@ -120,9 +123,90 @@ const server = app.listen(0, async () => {
     const c3 = j.claim.id;
     r = await json(base, `/api/claims/${c3}`, { method: 'PATCH', headers: { 'content-type': 'application/json', ...asFinder }, body: JSON.stringify({ decision: 'decline' }) }); j = await r.json();
     ok(r.status === 200 && j.claim.status === 'Declined' && j.itemStatus === 'Open' && !('claimantEmail' in j.claim), 'decline: item goes back to Open, email stays hidden');
+
+    // ---- Sprint 4: forgot password ----
+    const OLD_PW = 'OldPass1!', NEW_PW = 'NewPass2@';
+    writeUsers([
+      { id: 'US-1', email: 'ana@example.com', ...hashPassword(OLD_PW) },
+      { id: 'US-2', email: 'ben@example.com', ...hashPassword(OLD_PW) },
+      { id: 'US-3', email: 'cy@example.com', ...hashPassword(OLD_PW) },
+      { id: 'US-4', email: 'dee@example.com', ...hashPassword(OLD_PW) },
+    ]);
+    const postJson = (route, body) => json(base, route, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const forgot = (email) => postJson('/api/auth/forgot-password', { email });
+    const tokenOf = (link) => new URL(link).searchParams.get('token');
+    const userOf = (email) => readUsers().find((u) => u.email === email);
+
+    r = await forgot('not-an-email'); j = await r.json();
+    ok(r.status === 400 && j.errors.email, 'forgot: invalid email -> 400');
+    r = await forgot('nobody@example.com'); const unknownBody = await r.json();
+    ok(r.status === 200 && unknownBody.success && !('devResetLink' in unknownBody), 'forgot: unknown email -> 200, no link');
+    r = await forgot('ana@example.com'); j = await r.json();
+    ok(r.status === 200 && j.message === unknownBody.message, 'forgot: same message for known and unknown email');
+    ok(/\/login\/forgot-password\.html\?token=[a-f0-9]{64}$/.test(j.devResetLink), 'forgot: reset link has a 64-char token');
+    const tokenAna = tokenOf(j.devResetLink);
+    const stored = userOf('ana@example.com');
+    ok(stored.resetTokenHash && stored.resetTokenHash !== tokenAna && !JSON.stringify(stored).includes(tokenAna), 'forgot: only a hash of the token is stored');
+    ok(stored.resetExpires > Date.now() && stored.resetExpires <= Date.now() + 15 * 60 * 1000 + 1000, 'forgot: link expires within 15 minutes');
+
+    r = await json(base, '/api/auth/reset-password/' + tokenAna);
+    ok(r.status === 200, 'reset: valid token accepted by the page check');
+    r = await json(base, '/api/auth/reset-password/' + 'a'.repeat(64));
+    ok(r.status === 400, 'reset: unknown token rejected by the page check');
+    r = await json(base, '/api/auth/reset-password/not-a-token');
+    ok(r.status === 400, 'reset: malformed token rejected');
+
+    r = await postJson('/api/auth/reset-password', { token: 'b'.repeat(64), newPassword: NEW_PW, confirmPassword: NEW_PW }); j = await r.json();
+    ok(r.status === 400 && /invalid or has expired/.test(j.message), 'reset: unknown token -> 400');
+    r = await postJson('/api/auth/reset-password', { token: tokenAna, newPassword: NEW_PW, confirmPassword: 'Different3#' }); j = await r.json();
+    ok(r.status === 400 && j.errors.confirmPassword === 'Passwords do not match.', 'reset: mismatch -> 400');
+    const weak = [['Sh0rt!', /8 characters/], ['alllower1!', /uppercase/], ['ALLUPPER1!', /lowercase/], ['NoDigits!!', /number/], ['NoSpecial12', /special/]];
+    let weakOk = true;
+    for (const [pw, re] of weak) {
+      r = await postJson('/api/auth/reset-password', { token: tokenAna, newPassword: pw, confirmPassword: pw }); j = await r.json();
+      if (!(r.status === 400 && re.test(j.errors.newPassword))) weakOk = false;
+    }
+    ok(weakOk, 'reset: each weak-password rule -> 400');
+    r = await postJson('/api/auth/reset-password', { token: tokenAna, newPassword: OLD_PW, confirmPassword: OLD_PW }); j = await r.json();
+    ok(r.status === 400 && /different/.test(j.errors.newPassword), 'reset: same as old password -> 400');
+    ok(verifyPassword(OLD_PW, userOf('ana@example.com')), 'reset: failed attempts leave the password unchanged');
+
+    r = await postJson('/api/auth/reset-password', { token: tokenAna, newPassword: NEW_PW, confirmPassword: NEW_PW }); j = await r.json();
+    ok(r.status === 200 && j.success, 'reset: valid token + strong password -> 200');
+    const after = userOf('ana@example.com');
+    ok(verifyPassword(NEW_PW, after) && !verifyPassword(OLD_PW, after), 'reset: new password works, old one does not');
+    ok(!('resetTokenHash' in after) && !('resetExpires' in after) && after.passwordChangedAt, 'reset: token cleared and change time saved');
+    ok(after.passwordHash !== NEW_PW && !JSON.stringify(after).includes(NEW_PW), 'reset: password is stored hashed');
+    r = await postJson('/api/auth/reset-password', { token: tokenAna, newPassword: 'Another3#x', confirmPassword: 'Another3#x' });
+    ok(r.status === 400, 'reset: a link cannot be used twice');
+
+    // expired link
+    r = await forgot('ben@example.com'); j = await r.json();
+    const tokenBen = tokenOf(j.devResetLink);
+    const users = readUsers(); users.find((u) => u.email === 'ben@example.com').resetExpires = Date.now() - 1000; writeUsers(users);
+    r = await postJson('/api/auth/reset-password', { token: tokenBen, newPassword: NEW_PW, confirmPassword: NEW_PW });
+    ok(r.status === 400, 'reset: expired link -> 400');
+    r = await json(base, '/api/auth/reset-password/' + tokenBen);
+    ok(r.status === 400, 'reset: expired link rejected by the page check');
+
+    // a newer request replaces the older link
+    r = await forgot('cy@example.com'); j = await r.json(); const first = tokenOf(j.devResetLink);
+    r = await forgot('cy@example.com'); j = await r.json(); const second = tokenOf(j.devResetLink);
+    r = await postJson('/api/auth/reset-password', { token: first, newPassword: NEW_PW, confirmPassword: NEW_PW });
+    ok(r.status === 400, 'forgot: a newer request invalidates the older link');
+    r = await postJson('/api/auth/reset-password', { token: second, newPassword: NEW_PW, confirmPassword: NEW_PW });
+    ok(r.status === 200, 'forgot: the newest link works');
+
+    // rate limit: 5 per email, even for unknown emails
+    let last;
+    for (let i = 0; i < 6; i++) last = await forgot('spam@example.com');
+    ok(last.status === 429, 'forgot: 6th request in a row -> 429');
+    r = await forgot('dee@example.com');
+    ok(r.status === 200, 'forgot: limit is per email');
   } finally {
     fs.writeFileSync(DATA_FILE, backup[0]);
     fs.writeFileSync(CLAIMS_FILE, backup[1]);
+    fs.writeFileSync(USERS_FILE, backup[2]);
     fs.readdirSync(UPLOAD_DIR).forEach((f) => fs.unlinkSync(path.join(UPLOAD_DIR, f)));
     console.log(`\n${passed} passed, ${failed} failed`);
     server.close(); process.exit(failed ? 1 : 0);
