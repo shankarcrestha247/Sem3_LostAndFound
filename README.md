@@ -2,7 +2,8 @@
 
 - Sprint 1 – User Story #8: Lost Item Report Submission
 - Sprint 2 – User Story #6: Found Report
-- Sprint 4 – User Story #8: Private Item Ownership Verification
+- Sprint 3 – User Story #8: Private Item Ownership Verification
+- Sprint 4 – User Story #8: Forgot Password
 
 ## Run
 ```
@@ -30,3 +31,19 @@ Privacy: public lists never include the verification question or contact details
 
 Data is stored in `backend/data/reports.json`, images in `backend/uploads/`.
 Tests: `npm test`
+
+## Forgot password (Sprint 4)
+Page: http://localhost:5000/login/forgot-password.html (the login page's "Forgot password?" link opens it).
+
+| Method | Route | Purpose |
+|---|---|---|
+| POST | /api/auth/forgot-password | `{ "email" }` – same answer whether or not the account exists; max 5 requests per email per 15 min |
+| GET | /api/auth/reset-password/:token | Checks that a reset link is still valid |
+| POST | /api/auth/reset-password | `{ "token", "newPassword", "confirmPassword" }` – sets the new password; each link works once and expires after 15 minutes |
+
+- Password rules match the register page: 8+ characters with an uppercase letter, a lowercase letter, a number and a special character.
+- Only a hash of the reset token is stored. Passwords are hashed with scrypt (`backend/auth.js`), so the login API can reuse `verifyPassword`.
+- No mail service yet: the reset link is printed in the server terminal. Set `APP_URL` for the link's base address.
+- Users live in `backend/data/users.json` (git-ignored). Until register is connected to the backend, create one with:
+  `node backend/create-user.js you@example.com "Password1!" "Your Name"`
+  The register API must store emails in lower case and use `hashPassword` from `backend/auth.js`.
