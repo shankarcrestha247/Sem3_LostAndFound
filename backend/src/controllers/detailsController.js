@@ -1,7 +1,7 @@
 
 const {
     getItemDetailsById
-} = require("./detailsModel");
+} = require("../models/detailsModel");
 
 // =====================================
 // GET ITEM DETAILS BY ID

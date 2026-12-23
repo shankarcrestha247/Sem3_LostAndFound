@@ -1,12 +1,12 @@
 
-const pool = require("../../config/db");
+const pool = require("../config/db");
 
 const {
     getAllItems: fetchAllItems,
     getItemsCount,
     getItemById: fetchItemById,
     createItem: insertItem
-} = require("./itemModel");
+} = require("../models/itemModel");
 
 // =====================================
 // GET ALL ITEMS

@@ -2,7 +2,7 @@
 const {
     createReport,
     getReportByReference
-} = require("./reportModel");
+} = require("../models/reportModel");
 
 // Submit a new report
 const submitReport = async (req, res) => {

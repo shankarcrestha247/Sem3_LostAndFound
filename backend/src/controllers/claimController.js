@@ -3,7 +3,7 @@ const {
     getAllClaims,
     createClaim,
     updateClaimStatus
-} = require("./claimModel");
+} = require("../models/claimModel");
 
 // Get all claims
 const getClaims = async (req, res) => {
