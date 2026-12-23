@@ -1,4 +1,4 @@
-// Database for users: saved in backend/data/users.json
+
 const fs = require('fs');
 const path = require('path');
 
