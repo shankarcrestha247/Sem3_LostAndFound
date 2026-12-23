@@ -1,5 +1,8 @@
+// =====================================
+// API CONFIGURATION
+// =====================================
 
-const API_URL = "http://localhost:5000/api/claims";
+const API_URL = "http://localhost:5000/api/admin/claims";
 
 // =====================================
 // GET HTML ELEMENTS
@@ -17,7 +20,6 @@ const noResults = document.getElementById("noResults");
 const logoutBtn = document.getElementById("logoutBtn");
 
 let claims = [];
-
 // =====================================
 // ESCAPE HTML
 // =====================================

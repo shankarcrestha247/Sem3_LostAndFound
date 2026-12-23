@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -10,6 +11,7 @@ const itemRoutes = require("./routes/itemRoutes");
 const itemDetailsRoutes = require("./routes/detailsRoutes");
 const reportRoutes = require("./routes/reportRoutes");
 const claimRoutes = require("./routes/claimRoutes");
+const adminClaimsRoutes = require("./routes/adminClaimsRoutes");
 
 // =====================================
 // IMPORT MIDDLEWARE
@@ -47,14 +49,23 @@ app.get("/", (req, res) => {
 // API ROUTES
 // =====================================
 
+// Item Listing
 app.use("/api/items", itemRoutes);
+
+// Item Details
 app.use("/api/item-details", itemDetailsRoutes);
+
+// Report Submission
 app.use("/api/reports", reportRoutes);
+
+// Existing Item and Claim Status Management
 app.use("/api/claims", claimRoutes);
+
+// Separate Admin Claims Page
+app.use("/api/admin/claims", adminClaimsRoutes);
 
 // =====================================
 // ERROR-HANDLING MIDDLEWARE
-// Keep these AFTER all routes
 // =====================================
 
 app.use(notFound);
@@ -65,5 +76,7 @@ app.use(errorHandler);
 // =====================================
 
 app.listen(PORT, () => {
-    console.log(`Lost and Found server running at http://localhost:${PORT}`);
+    console.log(
+        `Lost and Found server running at http://localhost:${PORT}`
+    );
 });
