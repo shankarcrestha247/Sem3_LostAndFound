@@ -4,7 +4,7 @@ const router = express.Router();
 
 const {
     getItemDetails
-} = require("./detailscontroller");
+} = require("../controllers/detailsController");
 
 // Get complete details of a specific item
 router.get("/:id", getItemDetails);

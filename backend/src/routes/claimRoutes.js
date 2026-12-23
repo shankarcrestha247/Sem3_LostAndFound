@@ -6,7 +6,7 @@ const {
     getClaims,
     submitClaim,
     changeClaimStatus
-} = require("./claimController");
+} = require("../controllers/claimController");
 
 // Get all claim requests
 router.get("/", getClaims);

@@ -5,7 +5,7 @@ const router = express.Router();
 const {
     submitReport,
     getReportConfirmation
-} = require("./reportController");
+} = require("../controllers/reportController");
 
 // Submit a new report
 router.post("/", submitReport);

@@ -7,7 +7,7 @@ const {
     getItemById,
     createItem,
     updateItemStatus
-} = require("./itemController");
+} = require("../controllers/itemController");
 
 router.get("/", getAllItems);
 router.get("/:id", getItemById);
