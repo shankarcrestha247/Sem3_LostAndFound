@@ -41,4 +41,33 @@ function validateClaim(b) {
   return errors;
 }
 
-module.exports = { CATEGORIES, DETAIL_TYPES, validateLost, validateFound, validateClaim };
+// ---- Forgot password (Sprint 4) ----
+// Same password rules as the register page
+function passwordProblem(pw) {
+  if (!pw) return 'Password is required.';
+  if (pw.length < 8) return 'Password must be at least 8 characters.';
+  if (pw.length > 128) return 'Password must be 128 characters or fewer.';
+  if (!/[A-Z]/.test(pw)) return 'Include an uppercase letter.';
+  if (!/[a-z]/.test(pw)) return 'Include a lowercase letter.';
+  if (!/[0-9]/.test(pw)) return 'Include a number.';
+  if (!/[^A-Za-z0-9]/.test(pw)) return 'Include a special character.';
+  return '';
+}
+
+function validateForgot(b) {
+  const errors = {};
+  if (!EMAIL.test(t(b.email))) errors.email = 'Please enter a valid email address.';
+  return errors;
+}
+
+function validateReset(b) {
+  const errors = {};
+  const pw = typeof b.newPassword === 'string' ? b.newPassword : '';
+  const problem = passwordProblem(pw);
+  if (problem) errors.newPassword = problem;
+  if (!b.confirmPassword) errors.confirmPassword = 'Please confirm your password.';
+  else if (b.confirmPassword !== pw) errors.confirmPassword = 'Passwords do not match.';
+  return errors;
+}
+
+module.exports = { CATEGORIES, DETAIL_TYPES, validateLost, validateFound, validateClaim, passwordProblem, validateForgot, validateReset };
