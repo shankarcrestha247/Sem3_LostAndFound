@@ -1,0 +1,43 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Inter, "Segoe UI", Arial, sans-serif; background: #f1f6fd; color: #07183d; }
+a { text-decoration: none; }
+
+.nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; background: #0751cf; padding: 14px 5%; }
+.nav a { color: #fff; font-weight: 600; }
+.brand { font-size: 1.2rem; }
+.brand b { font-size: 1.6rem; margin-right: 18px; }
+.nav nav { display: flex; flex-wrap: wrap; gap: 48px; }
+.nav .logout { background: #fff; color: #0751cf; padding: 12px 34px; border-radius: 8px; }
+
+main { max-width: 1360px; margin: 0 auto; padding: 28px 24px; }
+h1 { font-size: 2.5rem; }
+.sub { color: #3d4b68; font-size: 1.2rem; margin: 6px 0 30px; }
+
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 16px; }
+button { font: inherit; font-weight: 600; cursor: pointer; border: 1px solid #ccd5e6; border-radius: 8px; background: #f8faff; color: #07183d; padding: 15px 30px; }
+button.active { background: #0751cf; border-color: #0751cf; color: #fff; }
+.mark { background: #fff; color: #0751cf; }
+
+.list { list-style: none; background: #fff; border: 1px solid #dde4f0; border-radius: 12px; padding: 4px 18px; box-shadow: 0 2px 10px rgba(20, 50, 110, .08); }
+.item { display: flex; align-items: center; gap: 30px; padding: 12px 10px; border-bottom: 1px solid #e6ebf4; cursor: pointer; }
+.item:last-child { border-bottom: 0; }
+.icon { flex: 0 0 68px; height: 62px; display: grid; place-items: center; border-radius: 10px; font-size: 1.8rem; }
+.green { background: #dcf3df; color: #0d8a22; }
+.amber { background: #fdecc4; color: #b57700; }
+.red { background: #fbd9da; color: #d5101c; }
+.blue { background: #dbe8fd; color: #0751cf; }
+.grey { background: #eceef2; color: #4a5670; }
+.text { flex: 1; }
+.text h2 { font-size: 1.2rem; margin-bottom: 4px; }
+.text p, time { color: #3d4b68; }
+.dot { width: 14px; height: 14px; border-radius: 50%; visibility: hidden; background: #0751cf; }
+.unread .dot { visibility: visible; }
+.empty { padding: 24px; text-align: center; }
+
+@media (max-width: 750px) {
+  .nav nav { order: 3; width: 100%; gap: 16px; }
+  .item { flex-wrap: wrap; gap: 14px; }
+  .text { flex-basis: calc(100% - 82px); }
+  time { margin-left: 82px; }
+}

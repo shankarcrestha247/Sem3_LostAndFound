@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications | Lost &amp; Found</title>
+  <link rel="stylesheet" href="notifications.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#"><b>LF</b> Lost &amp; Found</a>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Lost Items</a>
+      <a href="#">Found Items</a>
+      <a href="#">Report Item</a>
+      <a href="../mylisting/mylisting.html">My Listing</a>
+    </nav>
+    <a class="logout" href="../login/login.html">Log out</a>
+  </header>
+
+  <main>
+    <h1>Notifications</h1>
+    <p class="sub">Stay updated on your item reports and claims</p>
+    <div class="toolbar">
+      <div class="tabs" id="tabs"></div>
+      <button type="button" class="mark" id="markAll">✓ Mark all as read</button>
+    </div>
+    <ul class="list" id="list"></ul>
+  </main>
+  <script src="notifications.js"></script>
+</body>
+</html>
