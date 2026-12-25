@@ -1,7 +1,6 @@
 import pool from "../config/db.js";
 import { buildWhere, getOrderBy } from "../utils/itemHelpers.js";
 
-// Columns we send back (date is formatted as plain YYYY-MM-DD text)
 const COLUMNS = `
   id, title, description, category, type, status, location,
   to_char(item_date, 'YYYY-MM-DD') AS date,
@@ -25,7 +24,7 @@ export async function createItemsTable() {
     )
   `);
 
-  //"type" means lost/found, and "status" means open / pending / returned.
+  //  "type" means lost,found, and "status" means open / pending / returned.
   const columns = await pool.query(
     "SELECT column_name FROM information_schema.columns WHERE table_name = 'items'",
   );
@@ -48,7 +47,7 @@ export async function createItemsTable() {
   console.log("Items table ready");
 }
 
-export async function createItem({ title, description, category, type, status, location, date, image = null }) {
+export async function createItem({ title, description, category, type, status, location, date, image }) {
   const result = await pool.query(
     `INSERT INTO items (title, description, category, type, status, location, item_date, image)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -58,23 +57,18 @@ export async function createItem({ title, description, category, type, status, l
   return result.rows[0];
 }
 
-// Replaces the whole listing with the edited values. Returns undefined if the id doesn't exist.
-export async function updateItem(id, { title, description, category, type, status, location, date, image, removeImage = false }) {
+export async function updateItem(id, { title, description, category, type, status, location, date, image }) {
   const result = await pool.query(
     `UPDATE items
      SET title = $1, description = $2, category = $3, type = $4, status = $5,
-         location = $6, item_date = $7,
-         image = CASE WHEN $8 THEN NULL WHEN $9::text IS NOT NULL THEN $9::text ELSE image END,
-         updated_at = NOW()
-     WHERE id = $10
+         location = $6, item_date = $7, image = $8, updated_at = NOW()
+     WHERE id = $9
      RETURNING ${COLUMNS}`,
-    [title, description, category, type, status, location, date, removeImage, image ?? null, id],
+    [title, description, category, type, status, location, date, image, id],
   );
   return result.rows[0];
 }
 
-// Returns the deleted row's id, or undefined if the id doesn't exist.
-// Claims on that item are deleted automatically (ON DELETE CASCADE).
 export async function deleteItem(id) {
   const result = await pool.query("DELETE FROM items WHERE id = $1 RETURNING id", [id]);
   return result.rows[0];
@@ -82,13 +76,17 @@ export async function deleteItem(id) {
 
 export async function findItemById(id) {
   const result = await pool.query(
-    "SELECT id, type, status, image FROM items WHERE id = $1",
+    "SELECT id, type, status FROM items WHERE id = $1",
     [id],
   );
   return result.rows[0];
 }
 
-// The main search: applies whichever filters were given, sorts, and paginates
+export async function findItemDetails(id) {
+  const result = await pool.query(`SELECT ${COLUMNS} FROM items WHERE id = $1`, [id]);
+  return result.rows[0];
+}
+
 export async function searchItems(filters) {
   const { whereClause, values } = buildWhere(filters);
   const offset = (filters.page - 1) * filters.limit;

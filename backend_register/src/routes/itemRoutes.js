@@ -1,22 +1,25 @@
 import { Router } from "express";
 import {
   listItems,
+  listFoundItems,
+  getItem,
   addItem,
   editItem,
   removeItem,
   listCategories,
 } from "../controllers/itemController.js";
 import { listClaims, addClaim } from "../controllers/claimController.js";
-import { uploadItemImage } from "../middleware/uploadItemImage.js";
 
 const router = Router();
 
-// "/categories" must come BEFORE anything like "/:id"
 router.get("/categories", listCategories);
+router.get("/found", listFoundItems);
 
 router.get("/", listItems);
-router.post("/", uploadItemImage, addItem);
-router.put("/:id", uploadItemImage, editItem);
+router.post("/", addItem);
+
+router.get("/:id", getItem);
+router.put("/:id", editItem);
 router.delete("/:id", removeItem);
 
 router.get("/:id/claims", listClaims);
