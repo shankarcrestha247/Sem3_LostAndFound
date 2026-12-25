@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Lost and Found Management</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <h2>LF | Lost & Found Admin</h2>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="admin.html" class="active">Management</a>
+            <button id="logoutBtn">Log out</button>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <h1>Item and Claim Management</h1>
+        <p class="subtitle">Manage found items and user claim requests.</p>
+
+        <section class="summary">
+            <div class="summary-card">
+                <h3>Total Items</h3>
+                <p id="totalItems">3</p>
+            </div>
+            <div class="summary-card">
+                <h3>Open Items</h3>
+                <p id="openItems">2</p>
+            </div>
+            <div class="summary-card">
+                <h3>Pending Claims</h3>
+                <p id="pendingClaims">2</p>
+            </div>
+            <div class="summary-card">
+                <h3>Returned Items</h3>
+                <p id="returnedItems">0</p>
+            </div>
+        </section>
+
+        <h2>Found Item Management</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Item Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+                <tbody id="itemTable">
+                    <tr>
+                        <td>Black Bag</td>
+                        <td>Bag</td>
+                        <td>Library</td>
+                        <td><span class="status open">Open</span></td>
+                        <td>
+                            <select class="item-status" data-id="1">
+                                <option value="Open">Open</option>
+                                <option value="Claimed">Claimed</option>
+                                <option value="Returned">Returned</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>AirPods</td>
+                        <td>Electronics</td>
+                        <td>Cafeteria</td>
+                        <td><span class="status open">Open</span></td>
+                        <td>
+                            <select class="item-status" data-id="2">
+                                <option value="Open">Open</option>
+                                <option value="Claimed">Claimed</option>
+                                <option value="Returned">Returned</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Student ID Card</td>
+                        <td>Documents</td>
+                        <td>Block B</td>
+                        <td><span class="status returned">Returned</span></td>
+                        <td>
+                            <select class="item-status" data-id="3">
+                                <option value="Open">Open</option>
+                                <option value="Claimed">Claimed</option>
+                                <option value="Returned" selected>Returned</option>
+                            </select>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>Claim Request Management</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Claimant</th>
+                        <th>Item</th>
+                        <th>Claim Date</th>
+                        <th>Claim Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="claimTable">
+                    <tr>
+                        <td>John</td>
+                        <td>Black Bag</td>
+                        <td>2026-12-14</td>
+                        <td><span class="status pending">Pending</span></td>
+                        <td>
+                            <button class="approve">Approve</button>
+                            <button class="reject">Reject</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Sarah</td>
+                        <td>AirPods</td>
+                        <td>2026-12-14</td>
+                        <td><span class="status pending">Pending</span></td>
+                        <td>
+                            <button class="approve">Approve</button>
+                            <button class="reject">Reject</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <script src="admin.js"></script>
+</body>
+</html>

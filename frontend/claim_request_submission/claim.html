@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Found Items | Lost &amp; Found</title>
+  <link rel="stylesheet" href="claim.css">
+</head>
+<body>
+  <header>
+    <strong>LF &nbsp; Lost &amp; Found</strong>
+    <nav><a href="#" class="active">Home</a><a href="#">Lost Items</a><a href="#">Found Items</a><a href="#">Report Item</a><a href="#">My Listing</a></nav>
+    <a href="login.html" class="logout">Log out</a>
+  </header>
+  <main>
+    <input id="search" placeholder="Search">
+    <div class="filters">
+      <select id="category"><option value="">Category</option><option>Bags</option><option>Phones</option><option>Wallets</option></select>
+      <select id="location"><option value="">Location</option><option>Library</option><option>Canteen</option><option>Parking</option></select>
+    </div>
+    <div id="cards"></div>
+  </main>
+
+  <dialog id="verifyBox">
+    <form id="verifyForm">
+      <h1>Verify Ownership of the item</h1>
+      <label for="details">What type of details are you providing?</label>
+      <input id="details" name="details" required>
+      <label for="mark">Where was the scratch mark?</label>
+      <input id="mark" name="mark" required>
+      <p class="small">Upload item photo</p>
+      <label class="upload" for="photo">+ Choose image (JPG or PNG)</label>
+      <input id="photo" name="photo" type="file" accept="image/png, image/jpeg" hidden>
+      <p id="fileName" class="small"></p>
+      <p id="message" role="status"></p>
+      <div class="buttons">
+        <button type="button" id="back" class="back">Back</button>
+        <button class="submit">Submit</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="claim.js"></script>
+</body>
+</html>
