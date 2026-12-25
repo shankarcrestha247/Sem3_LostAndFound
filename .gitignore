@@ -17,4 +17,7 @@ Thumbs.db
 # Test coverage and logs
 coverage/
 *.log
+
+# Uploads and local data
 uploads/
+backend/data/
