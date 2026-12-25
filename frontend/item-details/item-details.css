@@ -1,0 +1,169 @@
+:root {
+  --blue: #1f5cc8;
+  --navy: #102a50;
+  --green: #12805c;
+  --bg: #f5f8fc;
+  --text: #102a50;
+  --muted: #6b7a90;
+  --border: #e3e8ef;
+  --white: #fff;
+  --error: #c0392b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* Nav */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 16px 48px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+.logo { font-weight: 700; font-size: 18px; color: var(--navy); }
+.logo:hover { text-decoration: none; }
+.links { display: flex; gap: 24px; margin-left: auto; }
+.links a { font-size: 13px; color: var(--muted); }
+.links a:hover { color: var(--blue); text-decoration: none; }
+.nav-btn {
+  background: var(--blue);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 8px;
+}
+.nav-btn:hover { background: #1a4fae; text-decoration: none; }
+
+/* Layout */
+.container { max-width: 1040px; margin: 0 auto; padding: 32px 24px 64px; }
+.crumbs { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+
+.detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+}
+
+.photo {
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background: #e8eef7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+  overflow: hidden;
+}
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+
+.badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: var(--white);
+}
+.badge.lost { background: var(--blue); }
+.badge.found { background: var(--green); }
+
+h1 { font-size: 28px; margin: 14px 0 20px; letter-spacing: -0.3px; }
+h2 { font-size: 14px; margin: 24px 0 8px; }
+
+.meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+}
+.meta dt { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.meta dd { font-size: 14px; font-weight: 500; }
+
+.desc { font-size: 14px; line-height: 1.6; color: #34476a; max-width: 60ch; }
+
+.reporter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 14px;
+}
+.small { font-size: 11px; color: var(--muted); }
+.name { font-size: 14px; font-weight: 600; }
+
+.btn {
+  display: inline-block;
+  margin-top: 24px;
+  height: 42px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--blue);
+  color: var(--white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn:hover { background: #1a4fae; text-decoration: none; }
+.link-btn { line-height: 42px; }
+
+.claim-box {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.claim-box p { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+}
+textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31, 92, 200, 0.15); }
+.error { display: block; min-height: 14px; margin-top: 4px; font-size: 11px; color: var(--error); }
+.claim-box .btn { margin-top: 8px; }
+.claim-box .success { color: var(--green); margin: 12px 0 0; font-weight: 500; }
+
+.not-found { text-align: center; padding: 80px 0; }
+.not-found p { color: var(--muted); margin: 8px 0; }
+
+@media (max-width: 800px) {
+  .nav { padding: 14px 20px; gap: 16px; }
+  .links { display: none; }
+  .nav-btn { margin-left: auto; }
+  .detail { grid-template-columns: 1fr; padding: 20px; gap: 24px; }
+  h1 { font-size: 24px; }
+}
