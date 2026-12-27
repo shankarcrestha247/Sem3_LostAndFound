@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Found Items | Lost & Found</title>
+    <link rel="stylesheet" href="found.css" />
+  </head>
+  <body>
+    <header>
+      <strong class="logo">LF &nbsp; Lost &amp; Found</strong>
+
+      <nav>
+        <a href="#">Home</a>
+        <a href="#">Lost Items</a>
+        <a href="found.html" class="active">Found Items</a>
+        <a href="#">Report Item</a>
+        <a href="editmylisting.html">My Listing</a>
+      </nav>
+
+      <a href="index.html" class="logout">Log out</a>
+    </header>
+
+    <main>
+      <h1>Found Items</h1>
+      <h2>Found item reported by users</h2>
+
+      <div id="cards" class="cards"></div>
+
+      <div id="emptyState" class="empty-state" hidden>
+        <h3>No found items yet</h3>
+        <p>When someone reports a found item, it will appear here.</p>
+      </div>
+
+      <div class="load-more-wrap">
+        <button id="loadMore" class="load-more" hidden>Load more</button>
+      </div>
+    </main>
+
+    <!-- View Details window -->
+    <dialog id="detailsBox" class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailTitle">Item details</h2>
+          <p>Check the details. If this is yours, send a claim.</p>
+        </div>
+        <button type="button" class="icon-close" id="closeDetails">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-picture" id="detailPicture"></div>
+        <div id="detailInfo"></div>
+
+        <form id="claimForm">
+          <h3>Is this yours? Submit a claim</h3>
+          <input type="text" name="name" placeholder="Your name" required />
+          <input type="text" name="contact" placeholder="Phone or email" required />
+          <textarea name="proof" rows="3" placeholder="How can you prove it is yours?" required></textarea>
+          <button type="submit" class="blue-btn">Submit claim</button>
+        </form>
+
+        <p id="detailMessage" class="form-message"></p>
+      </div>
+    </dialog>
+
+    <script src="found.js"></script>
+  </body>
+</html>

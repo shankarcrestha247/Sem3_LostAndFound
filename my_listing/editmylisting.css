@@ -185,6 +185,16 @@ button {
     color: #4d8312;
 }
 
+.badges .pending {
+    background: #fff1c2;
+    color: #8a5a00;
+}
+
+.badges .returned {
+    background: #dcecff;
+    color: #245a9e;
+}
+
 .picture {
     height: 135px;
     width: 100%;

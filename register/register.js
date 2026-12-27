@@ -12,6 +12,7 @@ const nameError = document.getElementById("nameError");
 const emailError = document.getElementById("emailError");
 const passwordError = document.getElementById("passwordError");
 const confirmError = document.getElementById("confirmError");
+const API_URL = "http://localhost:8000/api/auth";
 
 function showError(input, error, message) {
     input.classList.add("invalid");
@@ -23,6 +24,21 @@ function showValid(input, error) {
     input.classList.remove("invalid");
     input.classList.add("valid");
     error.textContent = "";
+}
+
+
+async function registerUser(name, email, password) {
+  const response = await fetch(`${API_URL}/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || data.error || "Registration failed. Please try again.");
+  }
+  return data;
 }
 
 function validateName() {
@@ -164,23 +180,11 @@ signupForm.addEventListener("submit", async (event) => {
     signupButton.querySelector("span").textContent = "Creating Account...";
 
     try {
-        const response = await fetch("/api/auth/register", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                name: fullName.value.trim(),
-                email: email.value.trim(),
-                password: password.value
-            })
-        });
-
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-            throw new Error(data.message || data.error || "Registration failed. Please try again.");
-        }
+        const data = await registerUser(
+            fullName.value.trim(),
+            email.value.trim(),
+            password.value,
+        );
 
         formMessage.textContent = data.message || "Account created successfully! Redirecting to login...";
         formMessage.classList.add("success");
