@@ -7,21 +7,25 @@
 </head>
 <body>
   <header class="navbar">
-    <div class="brand">LF <span>Lost & Found</span></div>
-    <nav>
-      <a href="index.html">Home</a>
+    <a class="brand" href="dashboard.html"><span class="brand-mark-small">LF</span><span>Lost &amp; Found</span></a>
+    <nav aria-label="Main navigation">
+      <a href="dashboard.html">Dashboard</a>
       <a href="index.html">Lost Items</a>
-      <a href="found.html" class="active">Found Items</a>
-      <a href="Report Submission Confirmation/report.html?type=found">Report Item</a>
-      <a href="#">My Listing</a>
+      <a href="found.html" class="active" aria-current="page">Found Items</a>
+      <a class="nav-cta" href="Report Submission Confirmation/report.html?type=found">Report Item</a>
+      <a href="mylisting/mylisting.html">My Listings</a>
+      <a href="claims/claims.html">Claims</a>
+      <a href="notifications/notifications.html" data-notifications-link>Notifications<span class="nav-notification-count" data-notification-count hidden></span></a>
     </nav>
-    <button class="btn-logout">Log out</button>
+    <button class="btn-logout" type="button" data-logout>Log out</button>
   </header>
   <main>
     <h1>Found Items</h1>
     <p class="sub">Found item reported by users</p>
     <section class="grid" id="items"><p class="empty">Loading…</p></section>
   </main>
+  <script src="auth.js"></script>
+  <script src="notification-badge.js"></script>
   <script src="details.js"></script>
   <script src="found.js"></script>
 </body>

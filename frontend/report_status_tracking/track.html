@@ -9,7 +9,15 @@
 <body>
   <header>
     <strong><span class="logo">▣</span> LF Lost &amp; Found</strong>
-    <nav><a href="login.html">⌂ Home</a><span class="bar"></span><a href="track.html">⌕ Track Report</a></nav>
+    <nav>
+      <a href="../dashboard.html">⌂ Home</a><span class="bar"></span>
+      <a href="../index.html">Lost Items</a><span class="bar"></span>
+      <a href="../found.html">Found Items</a><span class="bar"></span>
+      <a href="../Report Submission Confirmation/report.html">Report Item</a><span class="bar"></span>
+      <a href="../mylisting/mylisting.html">My Listings</a><span class="bar"></span>
+      <a href="../claims/claims.html">Claims</a><span class="bar"></span>
+      <a href="track.html">⌕ Track Report</a>
+    </nav>
   </header>
   <main>
     <div class="icon">⌕</div>
@@ -19,21 +27,21 @@
     <form id="trackForm" class="box">
       <label for="ref">Report Reference Number</label>
       <div class="row">
-        <div class="field"><span>🎫</span><input id="ref" placeholder="e.g. LF-2026-1234" required></div>
+        <div class="field"><span>🎫</span><input id="ref" placeholder="Enter the report ID shown after submission" required></div>
         <button>⌕ Track Report</button>
       </div>
       <p id="error" role="alert"></p>
     </form>
 
-    <section class="box two">
+    <section class="box two" id="trackResult" hidden>
       <div>
         <h2><span class="blue">▤</span> Report Information</h2>
         <dl>
-          <dt><span>◇</span> Reference</dt><dd id="rRef">LF-2026-1234</dd>
-          <dt><span>▣</span> Item</dt><dd id="rItem">Black Bag</dd>
-          <dt><span>≋</span> Report Type</dt><dd id="rType">Lost Item</dd>
-          <dt><span>▦</span> Submitted On</dt><dd id="rDate">15 January 2026</dd>
-          <dt><span>∿</span> Current Status</dt><dd><span id="rStatus" class="pill">Pending</span></dd>
+          <dt><span>◇</span> Reference</dt><dd id="rRef">—</dd>
+          <dt><span>▣</span> Item</dt><dd id="rItem">—</dd>
+          <dt><span>≋</span> Report Type</dt><dd id="rType">—</dd>
+          <dt><span>▦</span> Submitted On</dt><dd id="rDate">—</dd>
+          <dt><span>∿</span> Current Status</dt><dd><span id="rStatus" class="pill">—</span></dd>
         </dl>
       </div>
       <div class="divider">
@@ -46,7 +54,7 @@
       </div>
     </section>
 
-    <p class="note">ⓘ This is an illustrative sample. The status will be updated in real time once your report is reviewed by the administrator.</p>
+    <p class="note">ⓘ Enter the report ID shown on the submission confirmation to view its current status.</p>
   </main>
   <footer>© 2026 LF Lost &amp; Found. All rights reserved.</footer>
   <script src="track.js"></script>

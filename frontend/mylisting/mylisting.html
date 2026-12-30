@@ -4,37 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Listings | Lost &amp; Found</title>
+  <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="mylisting.css">
 </head>
 <body>
-  <header>
-    <strong>LF &nbsp; Lost &amp; Found</strong>
-    <nav><a href="#">Home</a><a href="#">Lost Items</a><a href="#">Found Items</a><a href="#">Report Item</a><a href="#" class="active">My Listing</a></nav>
-    <a href="index.html" class="logout">Log out</a>
+  <header class="navbar">
+    <a class="brand" href="../dashboard.html"><span class="brand-mark-small">LF</span><span>Lost &amp; Found</span></a>
+    <nav aria-label="Main navigation"><a href="../dashboard.html">Dashboard</a><a href="../index.html">Lost Items</a><a href="../found.html">Found Items</a><a class="nav-cta" href="../Report Submission Confirmation/report.html">Report Item</a><a href="mylisting.html" class="active" aria-current="page">My Listings</a><a href="../claims/claims.html">Claims</a><a href="../notifications/notifications.html" data-notifications-link>Notifications<span class="nav-notification-count" data-notification-count hidden></span></a></nav>
+    <button type="button" class="btn-logout" data-logout>Log out</button>
   </header>
   <main>
     <div class="top">
-      <div><h1>My Listings</h1><p>Items reported as lost or found.</p></div>
-      <div>
-        <select id="filter"><option value="">Filter</option><option>Lost</option><option>Found</option></select>
-        <button id="clear">Clear</button>
-      </div>
+      <div><h1>My listings</h1><p>Reports connected to your account email.</p></div>
+      <label class="filter-label" for="filter">Show <select id="filter"><option value="">All reports</option><option value="lost">Lost items</option><option value="found">Found items</option></select></label>
     </div>
-    <div id="cards"></div>
+    <p id="listMessage" class="list-message" role="status">Loading your reports…</p>
+    <div id="cards" class="listing-grid"></div>
   </main>
-  <dialog id="claimBox">
-    <h2>Claim requests</h2>
-    <ul id="claims"></ul>
-    <form id="claimForm">
-      <h3>Submit a claim</h3>
-      <input name="name" placeholder="Your name" required>
-      <input name="contact" placeholder="Phone or email" required>
-      <textarea name="proof" placeholder="How can you prove it is yours?" required></textarea>
-      <button class="blue">Submit claim</button>
-    </form>
-    <p id="message"></p>
-    <button id="close">Close</button>
-  </dialog>
+  <script src="../auth.js"></script>
+  <script src="../notification-badge.js"></script>
   <script src="mylisting.js"></script>
 </body>
 </html>

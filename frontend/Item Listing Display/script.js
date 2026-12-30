@@ -1,6 +1,6 @@
 
 // Backend API URL
-const API_URL = "http://localhost:5000/api/items";
+const API_URL = "/api/items";
 
 // Get HTML elements
 const searchInput = document.querySelector(".search");
@@ -22,6 +22,7 @@ const foundButton = document.querySelector("#foundButton");
 
 // Store items retrieved from PostgreSQL
 let items = [];
+let selectedItem = null;
 
 // Escape HTML to safely display database values
 function escapeHTML(value) {
@@ -79,7 +80,11 @@ async function loadItems() {
 
         const result = await response.json();
 
-        items = result.data || [];
+        const rawItems = result.items || result.data || (Array.isArray(result) ? result : []);
+        items = rawItems.map(item => ({
+            ...item,
+            name: item.name || item.title || "Unnamed item"
+        }));
 
         displayItems(items);
 
@@ -185,8 +190,9 @@ clearButton.addEventListener("click", () => {
 
 // Open item details
 function openItemDetails(item) {
+    selectedItem = item;
     document.querySelector("#modalId").textContent =
-        `LF-${String(item.id).padStart(3, "0")}`;
+        String(item.id);
 
     document.querySelector("#modalName").textContent = item.name;
 
@@ -236,14 +242,25 @@ document.addEventListener("keydown", event => {
     }
 });
 
-// Demonstration button
+// Continue in the live item-action flow.
 foundButton.addEventListener("click", () => {
-    alert(
-        "Thank you! Your interest in this item has been recorded for demonstration."
-    );
-
-    closeItemModal();
+    if (!selectedItem) return;
+    window.location.assign(`../item-details/item-details.html?id=${encodeURIComponent(selectedItem.id)}`);
 });
+
+// Wire logout button if present
+const logoutBtn = document.querySelector(".logout");
+if (logoutBtn) {
+    logoutBtn.addEventListener("click", () => {
+        if (window.LFSession && typeof window.LFSession.logout === "function") {
+            window.LFSession.logout();
+        } else {
+            sessionStorage.removeItem("lf_auth_token");
+            sessionStorage.removeItem("lf_user");
+            window.location.assign("/login/login.html");
+        }
+    });
+}
 
 // Load items when page opens
 loadItems();

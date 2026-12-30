@@ -29,11 +29,29 @@ function applyType() {
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { reportType = b.dataset.type; applyType(); }));
 applyType();
 
+LFSession.currentUser().then((user) => {
+  if (!user) return;
+  const name = document.getElementById('contactName');
+  const email = document.getElementById('contactEmail');
+  if (!name.value) name.value = user.name;
+  if (!email.value) email.value = user.email;
+});
+
 // Load categories
-fetch(`${API}/api/categories`).then((r) => r.json()).then((cats) => {
+fetch(`${API}/api/categories`).then((r) => {
+  if (!r.ok) throw new Error('Could not load categories.');
+  return r.json();
+}).then((cats) => {
+  if (!Array.isArray(cats)) throw new Error('Unexpected categories response.');
   const sel = document.getElementById('category');
   cats.forEach((c) => sel.add(new Option(c, c)));
-}).catch(() => {});
+}).catch((error) => {
+  const formError = document.getElementById('formError');
+  formError.textContent = error.message === 'Failed to fetch'
+    ? 'Could not reach the server. Make sure it is running.'
+    : error.message;
+  formError.hidden = false;
+});
 
 // Image preview
 document.getElementById('image').addEventListener('change', (e) => {
@@ -85,9 +103,24 @@ form.addEventListener('submit', async (ev) => {
   btn.disabled = true; btn.textContent = 'Submitting…';
   const endpoint = reportType === 'found' ? '/api/found' : '/api/reports';
   try {
-    const res = await fetch(API + endpoint, { method: 'POST', body: fd });
-    const data = await res.json();
-    if (!res.ok) { setErrors(data.errors || {}); throw new Error('Please fix the highlighted fields.'); }
+    const res = await fetch(API + endpoint, { method: 'POST', headers: LFSession.authHeaders(), body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      formError.replaceChildren(document.createTextNode('Please sign in before submitting a report. '));
+      const link = document.createElement('a');
+      link.href = `/login/login.html?next=${encodeURIComponent(location.pathname + location.search)}`;
+      link.textContent = 'Sign in';
+      formError.appendChild(link);
+      formError.hidden = false;
+      return;
+    }
+    if (!res.ok) {
+      if (data.errors) {
+        setErrors(data.errors);
+        throw new Error(Object.values(data.errors)[0] || 'Please fix the highlighted fields.');
+      }
+      throw new Error(data.message || 'Could not submit your report.');
+    }
     showConfirmation(data.report);
   } catch (err) {
     formError.textContent = err.message === 'Failed to fetch' ? 'Could not reach the server. Make sure it is running.' : err.message;
@@ -107,6 +140,8 @@ function showConfirmation(r) {
   document.getElementById('refId').textContent = r.id;
   const link = document.getElementById('viewListLink');
   link.href = t.list; link.textContent = t.listLabel;
+  const claimsLink = document.getElementById('viewReportClaimsLink');
+  claimsLink.href = `../claims/claims.html?itemId=${encodeURIComponent(r.id)}`;
   const rows = [['Item', r.itemName], ['Category', r.category], ['Location', r.location], ['Date', r.date], ['Contact', r.contactEmail]];
   if (r.type === 'found' && r.storedAt) rows.push(['Kept at', r.storedAt]);
   const dl = document.getElementById('summary');

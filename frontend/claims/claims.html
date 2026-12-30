@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claims | Lost &amp; Found</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="claims.css">
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="../dashboard.html"><span class="brand-mark-small">LF</span><span>Lost &amp; Found</span></a>
+    <nav aria-label="Main navigation">
+      <a href="../dashboard.html">Dashboard</a>
+      <a href="../index.html">Lost Items</a>
+      <a href="../found.html">Found Items</a>
+      <a href="../Report Submission Confirmation/report.html">Report Item</a>
+      <a href="../mylisting/mylisting.html">My Listings</a>
+      <a href="claims.html" class="active" aria-current="page">Claims</a>
+      <a href="../notifications/notifications.html" data-notifications-link>Notifications<span class="nav-notification-count" data-notification-count hidden></span></a>
+    </nav>
+    <div class="account"><span>Hi, <b data-user-name>there</b></span><button class="btn-logout" type="button" data-logout>Log out</button></div>
+  </header>
+
+  <main class="claims-main">
+    <section class="claims-hero">
+      <p class="eyebrow">YOUR ACCOUNT</p>
+      <h1>Claims</h1>
+      <p>Review reports from people who found your lost items, and keep track of claims you submitted for found items.</p>
+    </section>
+    <div class="claims-toolbar">
+      <div><h2>All claim activity</h2><p>New reports stay pending until you review them.</p></div>
+      <label for="claimFilter">Show <select id="claimFilter"><option value="all">All activity</option><option value="received">Received</option><option value="submitted">Submitted</option></select></label>
+    </div>
+    <p id="claimsMessage" class="claims-message" role="status">Loading claims…</p>
+    <section id="claimsList" class="claims-list" aria-live="polite"></section>
+  </main>
+  <script src="../auth.js"></script>
+  <script src="../notification-badge.js"></script>
+  <script src="claims.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Lost &amp; Found</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="dashboard.html"><span class="brand-mark-small">LF</span><span>Lost &amp; Found</span></a>
+    <nav aria-label="Main navigation">
+      <a href="dashboard.html" class="active" aria-current="page">Dashboard</a>
+      <a href="index.html">Lost Items</a>
+      <a href="found.html">Found Items</a>
+      <a class="nav-cta" href="Report Submission Confirmation/report.html">Report Item</a>
+      <a href="mylisting/mylisting.html">My Listings</a>
+      <a href="claims/claims.html">Claims</a>
+      <a href="notifications/notifications.html" data-notifications-link>Notifications<span class="nav-notification-count" data-notification-count hidden></span></a>
+    </nav>
+    <div class="account"><span>Hi, <b data-user-name>there</b></span><button class="btn-logout" type="button" data-logout>Log out</button></div>
+  </header>
+  <main class="dashboard">
+    <section class="welcome">
+      <p class="eyebrow">YOUR COMMUNITY DASHBOARD</p>
+      <h1>Welcome back, <span data-user-name>there</span>.</h1>
+      <p>Report an item, browse recent discoveries, or check the status of your listings.</p>
+    </section>
+    <section class="stats" aria-label="Community listing totals">
+      <article><span class="stat-icon" aria-hidden="true">↗</span><div><span class="stat-value" id="lostCount">—</span><p>Lost items</p></div></article>
+      <article><span class="stat-icon" aria-hidden="true">⌖</span><div><span class="stat-value" id="foundCount">—</span><p>Found items</p></div></article>
+      <article><span class="stat-icon" aria-hidden="true">◷</span><div><span class="stat-value" id="openCount">—</span><p>Open listings</p></div></article>
+    </section>
+    <section class="item-shelves" aria-label="Recent community items">
+      <section class="item-shelf" aria-labelledby="lostShelfTitle">
+        <div class="shelf-heading">
+          <div><p class="shelf-kicker">COMMUNITY BOARD</p><h2 id="lostShelfTitle">Recently lost</h2></div>
+          <div class="shelf-actions">
+            <a href="index.html">See all lost items</a>
+            <button type="button" class="shelf-arrow" data-scroll-target="lostShelf" data-direction="-1" aria-label="Scroll lost items left">‹</button>
+            <button type="button" class="shelf-arrow" data-scroll-target="lostShelf" data-direction="1" aria-label="Scroll lost items right">›</button>
+          </div>
+        </div>
+        <div class="shelf-track" id="lostShelf" aria-label="Recently lost items" tabindex="0"></div>
+      </section>
+      <section class="item-shelf" aria-labelledby="foundShelfTitle">
+        <div class="shelf-heading">
+          <div><p class="shelf-kicker">NEW DISCOVERIES</p><h2 id="foundShelfTitle">Recently found</h2></div>
+          <div class="shelf-actions">
+            <a href="found.html">See all found items</a>
+            <button type="button" class="shelf-arrow" data-scroll-target="foundShelf" data-direction="-1" aria-label="Scroll found items left">‹</button>
+            <button type="button" class="shelf-arrow" data-scroll-target="foundShelf" data-direction="1" aria-label="Scroll found items right">›</button>
+          </div>
+        </div>
+        <div class="shelf-track" id="foundShelf" aria-label="Recently found items" tabindex="0"></div>
+      </section>
+    </section>
+  </main>
+  <script src="auth.js"></script>
+  <script src="notification-badge.js"></script>
+  <script src="details.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

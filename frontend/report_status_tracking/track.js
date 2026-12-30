@@ -1,31 +1,45 @@
-const reports = JSON.parse(localStorage.getItem("reports")) || [
-  { ref: "LF-2026-1234", item: "Black Bag", type: "Lost Item", date: "15 January 2026", status: "Pending" },
-  { ref: "LF-2026-1235", item: "Blue Wallet", type: "Found Item", date: "20 January 2026", status: "Under Review" },
-  { ref: "LF-2026-1236", item: "House Keys", type: "Lost Item", date: "2 February 2026", status: "Resolved" }
-];
-localStorage.setItem("reports", JSON.stringify(reports));
-
-const $ = id => document.getElementById(id);
-const stages = ["Pending", "Under Review", "Resolved"];
+const form = document.getElementById("trackForm");
+const errorMessage = document.getElementById("error");
+const resultSection = document.getElementById("trackResult");
+const statuses = ["Open", "Pending", "Claimed"];
 
 function showReport(report) {
-  $("rRef").textContent = report.ref;
-  $("rItem").textContent = report.item;
-  $("rType").textContent = report.type;
-  $("rDate").textContent = report.date;
-  $("rStatus").textContent = report.status;
-  $("rStatus").className = "pill " + (report.status === "Under Review" ? "review" : report.status === "Resolved" ? "done" : "");
-  // Steps up to the current stage are highlighted
-  const level = stages.indexOf(report.status);
-  [...$("steps").children].forEach((step, i) => step.classList.toggle("active", i <= level));
+  document.getElementById("rRef").textContent = report.id;
+  document.getElementById("rItem").textContent = report.itemName;
+  document.getElementById("rType").textContent = report.type === "found" ? "Found Item" : "Lost Item";
+  document.getElementById("rDate").textContent = report.createdAt
+    ? new Date(report.createdAt).toLocaleDateString()
+    : "Date unavailable";
+
+  const status = statuses.includes(report.status) ? report.status : "Open";
+  const statusElement = document.getElementById("rStatus");
+  statusElement.textContent = status;
+  statusElement.className = `pill ${status === "Pending" ? "review" : status === "Claimed" ? "done" : ""}`;
+  const level = statuses.indexOf(status);
+  [...document.getElementById("steps").children].forEach((step, index) => {
+    step.classList.toggle("active", index <= level);
+  });
+  resultSection.hidden = false;
 }
 
-$("trackForm").onsubmit = event => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
-  const ref = $("ref").value.trim().toUpperCase();
-  const report = reports.find(r => r.ref === ref);
-  $("error").textContent = report ? "" : "No report found with that reference number.";
-  if (report) showReport(report);
-};
+  errorMessage.textContent = "";
+  resultSection.hidden = true;
+  const reportId = document.getElementById("ref").value.trim();
+  if (!/^\d{1,9}$/.test(reportId)) {
+    errorMessage.textContent = "Enter the numeric report ID shown on your confirmation.";
+    return;
+  }
 
-showReport(reports[0]);
+  try {
+    const response = await fetch(`/api/reports/${encodeURIComponent(reportId)}`);
+    const report = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(report.message || "Could not find that report.");
+    showReport(report);
+  } catch (error) {
+    errorMessage.textContent = error.message === "Failed to fetch"
+      ? "Could not reach the server. Make sure the app is running."
+      : error.message;
+  }
+});

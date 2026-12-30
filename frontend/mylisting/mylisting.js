@@ -1,81 +1,62 @@
-// Database: localStorage (stays in this browser only)
-const load = (key, fallback) => JSON.parse(localStorage.getItem(key)) || fallback;
-const save = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+let allReports = [];
+const cards = document.getElementById("cards");
+const message = document.getElementById("listMessage");
+const filter = document.getElementById("filter");
 
-let items = load("myItems", [
-  { id: 1, type: "Lost", name: "Black bag", category: "Bags", location: "Library", date: "2026-12-10" },
-  { id: 2, type: "Lost", name: "Handbag", category: "Bags", location: "Canteen", date: "2026-12-11" },
-  { id: 3, type: "Found", name: "Leather bag", category: "Bags", location: "Parking", date: "2026-12-12" }
-]);
-let claims = load("claims", []);
-let selected = null;
-const $ = id => document.getElementById(id);
-
-function make(tag, text, className) {
-  const element = document.createElement(tag);
-  element.textContent = text;
-  if (className) element.className = className;
-  return element;
-}
-
-function showItems() {
-  $("cards").textContent = "";
-  items.filter(i => !$("filter").value || i.type === $("filter").value).forEach(item => {
-    const card = make("div", "", "card");
-    const badges = make("div", "", "badges");
-    badges.append(make("span", item.type), make("span", "Open", "open"));
-    card.append(badges, make("div", "👜", "picture"),
-      make("p", "Item: " + item.name), make("p", "Category: " + item.category),
-      make("p", "Location: " + item.location), make("p", "Date: " + item.date));
-
-    const view = make("button", "View Claim", "blue");
-    view.onclick = () => {
-      selected = item;
-      $("claimForm").hidden = item.type !== "Found";
-      $("message").textContent = "";
-      showClaims();
-      $("claimBox").showModal();
-    };
-    const edit = make("button", "Edit", "blue");
-    edit.onclick = () => {
-      const name = prompt("New item name", item.name);
-      if (name && name.trim()) { item.name = name.trim(); save("myItems", items); showItems(); }
-    };
-    const remove = make("button", "Delete", "delete");
-    remove.onclick = () => {
-      if (!confirm("Delete this item?")) return;
-      items = items.filter(i => i !== item);
-      save("myItems", items);
-      showItems();
-    };
-    const actions = make("div", "", "actions");
-    actions.append(view, edit, remove);
-    card.append(actions);
-    $("cards").append(card);
+function renderReports() {
+  const visible = allReports.filter((report) => !filter.value || report.type === filter.value);
+  cards.replaceChildren();
+  if (!visible.length) {
+    message.textContent = allReports.length
+      ? "There are no reports in this filter. Choose another option to see your other reports."
+      : "You haven’t submitted any reports yet. Use Report Item when you need to add one.";
+    message.hidden = false;
+    return;
+  }
+  message.hidden = true;
+  visible.forEach((report) => {
+    const card = document.createElement("article");
+    card.className = "listing-card";
+    const badge = document.createElement("span");
+    badge.className = `listing-badge ${report.type}`;
+    badge.textContent = `${report.type} · ${report.status}`;
+    const title = document.createElement("h2");
+    title.textContent = report.itemName;
+    const description = document.createElement("p");
+    description.textContent = report.description;
+    const info = document.createElement("dl");
+    [["Category", report.category], ["Location", report.location], ["Date", report.date], ["Reference", report.id]].forEach(([label, value]) => {
+      const row = document.createElement("div");
+      const dt = document.createElement("dt"); dt.textContent = label;
+      const dd = document.createElement("dd"); dd.textContent = value || "—";
+      row.append(dt, dd); info.append(row);
+    });
+    const actions = document.createElement("div");
+    actions.className = "listing-actions";
+    const viewClaims = document.createElement("a");
+    viewClaims.href = `../claims/claims.html?itemId=${encodeURIComponent(report.id)}`;
+    viewClaims.className = "listing-claims-link";
+    viewClaims.textContent = "View claims";
+    actions.append(viewClaims);
+    card.append(badge, title, description, info, actions);
+    cards.append(card);
   });
 }
 
-function showClaims() {
-  $("claims").textContent = "";
-  const list = claims.filter(c => c.itemId === selected.id);
-  if (!list.length) $("claims").append(make("li", "No claims yet."));
-  list.forEach(c => $("claims").append(make("li", `${c.name} (${c.contact}): ${c.proof} [${c.status}]`)));
-}
+filter.addEventListener("change", renderReports);
 
-$("claimForm").onsubmit = event => {
-  event.preventDefault();
-  const data = Object.fromEntries(new FormData(event.target));
-  if (Object.values(data).some(value => !value.trim())) {
-    $("message").textContent = "Please fill in every field.";
-    return;
+(async function initListings() {
+  const user = await LFSession.requireUser();
+  if (!user) return;
+  try {
+    const response = await fetch("/api/my/reports", { headers: LFSession.authHeaders() });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || "Could not load your reports.");
+    allReports = data;
+    renderReports();
+  } catch (error) {
+    message.textContent = error.message === "Failed to fetch"
+      ? "Could not reach the server. Make sure the app is running and try again."
+      : error.message;
   }
-  claims.push({ ...data, itemId: selected.id, status: "Pending" });
-  save("claims", claims);
-  event.target.reset();
-  $("message").textContent = "Claim submitted.";
-  showClaims();
-};
-$("close").onclick = () => $("claimBox").close();
-$("filter").onchange = showItems;
-$("clear").onclick = () => { $("filter").value = ""; showItems(); };
-showItems();
+})();

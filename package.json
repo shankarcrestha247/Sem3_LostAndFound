@@ -1,14 +1,19 @@
+
 {
   "name": "lost-and-found",
   "version": "1.0.0",
   "scripts": {
     "start": "node backend/server.js",
-    "dev": "node backend/server.js",
-    "test": "node backend/test.js"
+    "dev": "node --watch backend/server.js",
+    "test": "node --test backend/test/*.test.js",
+    "test:legacy": "node backend/test/legacy.test.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
-    "express": "^4.19.2",
-    "multer": "^1.4.5-lts.1"
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "multer": "^2.5.0",
+    "pg": "^8.13.0"
   }
 }

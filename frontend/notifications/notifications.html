@@ -2,32 +2,41 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Notifications | Lost &amp; Found</title>
+  <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="notifications.css">
 </head>
 <body>
-  <header class="nav">
-    <a class="brand" href="#"><b>LF</b> Lost &amp; Found</a>
-    <nav>
-      <a href="#">Home</a>
-      <a href="#">Lost Items</a>
-      <a href="#">Found Items</a>
-      <a href="#">Report Item</a>
-      <a href="../mylisting/mylisting.html">My Listing</a>
+  <header class="navbar">
+    <a class="brand" href="../dashboard.html"><span class="brand-mark-small">LF</span><span>Lost &amp; Found</span></a>
+    <nav aria-label="Main navigation">
+      <a href="../dashboard.html">Dashboard</a>
+      <a href="../index.html">Lost Items</a>
+      <a href="../found.html">Found Items</a>
+      <a href="../Report Submission Confirmation/report.html">Report Item</a>
+      <a href="../mylisting/mylisting.html">My Listings</a>
+      <a href="../claims/claims.html">Claims</a>
+      <a href="notifications.html" class="active" aria-current="page" data-notifications-link>Notifications<span class="nav-notification-count" data-notification-count hidden></span></a>
     </nav>
-    <a class="logout" href="../login/login.html">Log out</a>
+    <div class="account"><span>Hi, <b data-user-name>there</b></span><button class="btn-logout" type="button" data-logout>Log out</button></div>
   </header>
 
-  <main>
-    <h1>Notifications</h1>
-    <p class="sub">Stay updated on your item reports and claims</p>
-    <div class="toolbar">
-      <div class="tabs" id="tabs"></div>
-      <button type="button" class="mark" id="markAll">✓ Mark all as read</button>
+  <main class="notifications-main">
+    <section class="notification-hero">
+      <p class="eyebrow">YOUR ACCOUNT</p>
+      <h1>Notifications</h1>
+      <p>Updates about claims you submitted and reports waiting for your review.</p>
+    </section>
+    <div class="notification-toolbar">
+      <div class="notification-tabs" id="tabs" role="tablist" aria-label="Notification filter"></div>
+      <button type="button" class="mark-read" id="markAll">Mark all as read</button>
     </div>
-    <ul class="list" id="list"></ul>
+    <p id="notificationMessage" class="notification-message" role="status">Loading notifications…</p>
+    <ul class="notification-list" id="list" aria-live="polite"></ul>
   </main>
+  <script src="../auth.js"></script>
+  <script src="../notification-badge.js"></script>
   <script src="notifications.js"></script>
 </body>
 </html>
