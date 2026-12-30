@@ -12,7 +12,7 @@ const nameError = document.getElementById("nameError");
 const emailError = document.getElementById("emailError");
 const passwordError = document.getElementById("passwordError");
 const confirmError = document.getElementById("confirmError");
-const API_URL = "http://localhost:8000/api/auth";
+const API_URL = "/api/auth";
 
 function showError(input, error, message) {
     input.classList.add("invalid");
@@ -200,8 +200,8 @@ signupForm.addEventListener("submit", async (event) => {
         });
 
         setTimeout(() => {
-            window.location.href = "login.html";
-        }, 1800);
+            window.location.replace("/login/login.html?registered=1");
+        }, 700);
 
     } catch (error) {
         formMessage.textContent = error.message || "Unable to connect to the server.";
@@ -214,5 +214,5 @@ signupForm.addEventListener("submit", async (event) => {
 });
 
 document.getElementById("backButton").addEventListener("click", () => {
-    window.location.href = "login.html";
+    window.location.href = "/login/login.html";
 });

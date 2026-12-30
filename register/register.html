@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up | Lost & Found</title>
+    <title>Create account | Lost &amp; Found</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="register.css">
 </head>
 <body>
@@ -11,28 +14,28 @@
     <main class="signup-page">
 
         <section class="left-section">
-            <div class="brand">
+            <a class="brand" href="/login/login.html">
                 <span class="brand-mark">L</span>
-                <span>Lost & Found</span>
-            </div>
+                <span>Lost &amp; Found</span>
+            </a>
 
             <div class="welcome-content">
-                <span class="welcome-label">WELCOME TO LOST & FOUND</span>
+                <span class="welcome-label">JOIN THE COMMUNITY</span>
 
                 <h1>
-                    A little help can<br>
-                    bring something<br>
-                    valuable back home.
+                    Make room for<br>
+                    a little more<br>
+                    kindness.
                 </h1>
 
                 <p>
-                    Helping people reconnect with their lost belongings,
-                    one discovery at a time.
+                    Create an account to report items, follow your listings,
+                    and help belongings find their way home.
                 </p>
             </div>
 
             <div class="left-footer">
-                <span>Lost something? Let's find it.</span>
+                <span class="pulse"></span><span>Lost something? Let’s find it.</span>
             </div>
         </section>
 
@@ -41,7 +44,8 @@
             <div class="signup-wrapper">
 
                 <div class="form-header">
-                    <h2>Create Account</h2>
+                    <span class="form-kicker">GET STARTED</span>
+                    <h2>Create your account</h2>
                     <p>Enter your details to get started.</p>
                 </div>
 
@@ -55,6 +59,7 @@
                             id="fullName"
                             placeholder="Enter your full name"
                             autocomplete="name"
+                            required
                         >
 
                         <small id="nameError"></small>
@@ -68,6 +73,7 @@
                             id="email"
                             placeholder="Enter your email address"
                             autocomplete="email"
+                            required
                         >
 
                         <small id="emailError"></small>
@@ -82,6 +88,7 @@
                                 id="password"
                                 placeholder="Create a password"
                                 autocomplete="new-password"
+                                required
                             >
 
                             <button
@@ -96,6 +103,8 @@
                         <small id="passwordError"></small>
                     </div>
 
+                    <p class="password-hint">Use 8+ characters with uppercase, lowercase, a number, and a symbol.</p>
+
                     <div class="input-group">
                         <label for="confirmPassword">Confirm Password</label>
 
@@ -105,6 +114,7 @@
                                 id="confirmPassword"
                                 placeholder="Confirm your password"
                                 autocomplete="new-password"
+                                required
                             >
 
                             <button

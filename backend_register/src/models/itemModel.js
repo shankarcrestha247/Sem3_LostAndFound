@@ -19,6 +19,12 @@ export async function createItemsTable() {
       location VARCHAR(150) NOT NULL,
       item_date DATE NOT NULL,
       image TEXT,
+      reporter_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      contact_name VARCHAR(100) NOT NULL DEFAULT '',
+      contact_email VARCHAR(255) NOT NULL DEFAULT '',
+      contact_phone VARCHAR(50) NOT NULL DEFAULT '',
+      stored_at VARCHAR(100) NOT NULL DEFAULT '',
+      verification_question VARCHAR(150),
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
@@ -36,6 +42,12 @@ export async function createItemsTable() {
   await pool.query("ALTER TABLE items ADD COLUMN IF NOT EXISTS status VARCHAR(10) NOT NULL DEFAULT 'open'");
   await pool.query("ALTER TABLE items ADD COLUMN IF NOT EXISTS image TEXT");
   await pool.query("ALTER TABLE items ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()");
+  await pool.query("ALTER TABLE items ADD COLUMN IF NOT EXISTS reporter_id INTEGER REFERENCES users(id) ON DELETE SET NULL");
+  await pool.query("ALTER TABLE items ADD COLUMN IF NOT EXISTS contact_name VARCHAR(100) NOT NULL DEFAULT ''");
+  await pool.query("ALTER TABLE items ADD COLUMN IF NOT EXISTS contact_email VARCHAR(255) NOT NULL DEFAULT ''");
+  await pool.query("ALTER TABLE items ADD COLUMN IF NOT EXISTS contact_phone VARCHAR(50) NOT NULL DEFAULT ''");
+  await pool.query("ALTER TABLE items ADD COLUMN IF NOT EXISTS stored_at VARCHAR(100) NOT NULL DEFAULT ''");
+  await pool.query("ALTER TABLE items ADD COLUMN IF NOT EXISTS verification_question VARCHAR(150)");
 
   await pool.query("ALTER TABLE items DROP CONSTRAINT IF EXISTS items_type_check");
   await pool.query("ALTER TABLE items ADD CONSTRAINT items_type_check CHECK (type IN ('lost', 'found'))");
@@ -44,39 +56,44 @@ export async function createItemsTable() {
 
   await pool.query("CREATE INDEX IF NOT EXISTS idx_items_type_status ON items (type, status)");
   await pool.query("CREATE INDEX IF NOT EXISTS idx_items_item_date ON items (item_date)");
+  await pool.query("CREATE INDEX IF NOT EXISTS idx_items_reporter_id ON items (reporter_id)");
   console.log("Items table ready");
 }
 
-export async function createItem({ title, description, category, type, status, location, date, image }) {
+export async function createItem({
+  title, description, category, type, status = "open", location, date, image = null,
+  reporterId = null, contactName = "", contactEmail = "",
+}) {
   const result = await pool.query(
-    `INSERT INTO items (title, description, category, type, status, location, item_date, image)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    `INSERT INTO items
+     (title, description, category, type, status, location, item_date, image, reporter_id, contact_name, contact_email)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
      RETURNING ${COLUMNS}`,
-    [title, description, category, type, status, location, date, image],
+    [title, description, category, type, status, location, date, image, reporterId, contactName, contactEmail],
   );
   return result.rows[0];
 }
 
-export async function updateItem(id, { title, description, category, type, status, location, date, image }) {
+export async function updateItem(id, ownerId, { title, description, category, type, status, location, date, image }) {
   const result = await pool.query(
     `UPDATE items
      SET title = $1, description = $2, category = $3, type = $4, status = $5,
          location = $6, item_date = $7, image = $8, updated_at = NOW()
-     WHERE id = $9
+     WHERE id = $9 AND reporter_id = $10
      RETURNING ${COLUMNS}`,
-    [title, description, category, type, status, location, date, image, id],
+    [title, description, category, type, status, location, date, image, id, ownerId],
   );
   return result.rows[0];
 }
 
-export async function deleteItem(id) {
-  const result = await pool.query("DELETE FROM items WHERE id = $1 RETURNING id", [id]);
+export async function deleteItem(id, ownerId) {
+  const result = await pool.query("DELETE FROM items WHERE id = $1 AND reporter_id = $2 RETURNING id, image", [id, ownerId]);
   return result.rows[0];
 }
 
 export async function findItemById(id) {
   const result = await pool.query(
-    "SELECT id, type, status FROM items WHERE id = $1",
+    "SELECT id, type, status, reporter_id, contact_email, image FROM items WHERE id = $1",
     [id],
   );
   return result.rows[0];

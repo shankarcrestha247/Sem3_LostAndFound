@@ -9,6 +9,8 @@ import {
   listCategories,
 } from "../controllers/itemController.js";
 import { listClaims, addClaim } from "../controllers/claimController.js";
+import { requireAuth } from "../middleware/authMiddleware.js";
+import { uploadItemImage } from "../middleware/uploadItemImage.js";
 
 const router = Router();
 
@@ -16,13 +18,13 @@ router.get("/categories", listCategories);
 router.get("/found", listFoundItems);
 
 router.get("/", listItems);
-router.post("/", addItem);
+router.post("/", requireAuth, uploadItemImage, addItem);
 
 router.get("/:id", getItem);
-router.put("/:id", editItem);
-router.delete("/:id", removeItem);
+router.put("/:id", requireAuth, uploadItemImage, editItem);
+router.delete("/:id", requireAuth, removeItem);
 
-router.get("/:id/claims", listClaims);
-router.post("/:id/claims", addClaim);
+router.get("/:id/claims", requireAuth, listClaims);
+router.post("/:id/claims", requireAuth, addClaim);
 
 export default router;

@@ -207,8 +207,8 @@ export function parseClaimBody(body = {}) {
   if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100) {
     return { error: "Name must be 2 to 100 characters" };
   }
-  if (typeof contact !== "string" || contact.trim().length < 3 || contact.trim().length > 150) {
-    return { error: "Contact must be 3 to 150 characters" };
+  if (typeof contact !== "string" || contact.trim().length < 3 || contact.trim().length > 255) {
+    return { error: "Contact must be 3 to 255 characters" };
   }
   if (typeof proof !== "string" || proof.trim().length < 5 || proof.trim().length > 1000) {
     return { error: "Proof must be 5 to 1000 characters" };

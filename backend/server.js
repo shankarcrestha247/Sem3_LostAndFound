@@ -5,8 +5,8 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const { UPLOAD_DIR, readReports, writeReports, readClaims, writeClaims, readUsers, writeUsers } = require('./store');
-const { CATEGORIES, DETAIL_TYPES, validateLost, validateFound, validateClaim, validateForgot, validateReset } = require('./validators');
-const { RESET_TTL_MS, hashPassword, verifyPassword, newResetToken, hashToken } = require('./auth');
+const { CATEGORIES, DETAIL_TYPES, validateLost, validateFound, validateClaim, passwordProblem, validateForgot, validateReset } = require('./validators');
+const { RESET_TTL_MS, hashPassword, verifyPassword, newResetToken, hashToken, createAuthToken, readAuthToken } = require('./auth');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -26,7 +26,11 @@ const upload = multer({
 app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static(UPLOAD_DIR));
-app.use(express.static(path.join(__dirname, '..', 'frontend')));
+app.use(express.static(path.join(__dirname, '..', 'frontend'), { index: false }));
+app.use('/register', express.static(path.join(__dirname, '..', 'register')));
+app.use('/found', express.static(path.join(__dirname, '..', 'found')));
+app.use('/my_listing', express.static(path.join(__dirname, '..', 'my_listing')));
+app.get('/', (req, res) => res.redirect('/login/login.html'));
 
 // ---------- Helpers ----------
 const rid = (prefix) => prefix + crypto.randomBytes(3).toString('hex').toUpperCase();
@@ -41,6 +45,63 @@ const publicView = (r) => {
 // Until login is merged, the finder identifies themselves with the x-user-email header
 const actorEmail = (req) => (req.get('x-user-email') || '').trim().toLowerCase();
 const isOwner = (req, item) => actorEmail(req) !== '' && actorEmail(req) === item.contactEmail.toLowerCase();
+const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email });
+function authenticatedUser(req) {
+  const match = /^Bearer\s+(.+)$/i.exec(req.get('authorization') || '');
+  if (!match) return null;
+  const claims = readAuthToken(match[1]);
+  if (!claims) return null;
+  return readUsers().find((user) => user.id === claims.id && user.email === claims.email) || null;
+}
+
+// ---------- Routes: account registration and login ----------
+app.post('/api/auth/register', (req, res) => {
+  const body = req.body || {};
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const password = typeof body.password === 'string' ? body.password : '';
+  const errors = {};
+  if (name.length < 2 || name.length > 100) errors.name = 'Enter a name between 2 and 100 characters.';
+  if (validateForgot({ email }).email) errors.email = 'Enter a valid email address.';
+  const passwordError = passwordProblem(password);
+  if (passwordError) errors.password = passwordError;
+  if (Object.keys(errors).length) return res.status(400).json({ success: false, errors });
+
+  const users = readUsers();
+  if (users.some((user) => user.email === email)) {
+    return res.status(409).json({ success: false, message: 'An account with this email already exists.' });
+  }
+  const user = {
+    id: rid('US-'), name, email, ...hashPassword(password),
+    createdAt: new Date().toISOString(),
+  };
+  users.push(user);
+  writeUsers(users);
+  res.status(201).json({ success: true, message: 'Account created successfully.', user: publicUser(user) });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const user = readUsers().find((candidate) => candidate.email === email);
+  if (!user || !verifyPassword(password, user)) {
+    return res.status(401).json({ success: false, message: 'Email or password is incorrect.' });
+  }
+  res.json({ success: true, token: createAuthToken(user), user: publicUser(user) });
+});
+
+app.get('/api/auth/me', (req, res) => {
+  const user = authenticatedUser(req);
+  if (!user) return res.status(401).json({ success: false, message: 'Please sign in again.' });
+  res.json({ success: true, user: publicUser(user) });
+});
+
+app.get('/api/my/reports', (req, res) => {
+  const user = authenticatedUser(req);
+  if (!user) return res.status(401).json({ success: false, message: 'Please sign in again.' });
+  const reports = readReports().filter((report) => report.contactEmail.toLowerCase() === user.email);
+  res.json(reports.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(publicView));
+});
 
 // ---------- Shared handler: creates a lost or found report ----------
 function createReport(type, validate, idPrefix) {

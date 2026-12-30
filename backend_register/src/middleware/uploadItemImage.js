@@ -12,6 +12,7 @@ const extensions = {
   "image/jpeg": ".jpg",
   "image/png": ".png",
   "image/webp": ".webp",
+  "image/gif": ".gif",
 };
 
 const storage = multer.diskStorage({
@@ -21,7 +22,7 @@ const storage = multer.diskStorage({
 
 export const uploadItemImage = multer({
   storage,
-  limits: { fileSize: 2 * 1024 * 1024, files: 1 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
   fileFilter: (_req, file, callback) => {
     if (!extensions[file.mimetype]) {
       callback(new AppError("Choose a JPG, PNG or WEBP image", 400));
