@@ -1,4 +1,3 @@
-
 const searchInput = document.getElementById("searchInput");
 const filterButtons = document.querySelectorAll(".filter-btn");
 const itemCards = document.querySelectorAll(".item-card");
@@ -7,7 +6,7 @@ const noResults = document.getElementById("noResults");
 let currentFilter = "all";
 
 function filterItems() {
-    const searchText = searchInput.value.toLowerCase();
+    const searchText = searchInput.value.trim().toLowerCase();
     let visibleCount = 0;
 
     itemCards.forEach(function(card) {
@@ -27,10 +26,16 @@ function filterItems() {
     });
 
     noResults.style.display = visibleCount === 0 ? "block" : "none";
+
+    noResults.textContent = searchText
+        ? "No items found matching '" + searchInput.value.trim() + "'."
+        : "No items available in this category.";
 }
 
+// Search functionality
 searchInput.addEventListener("input", filterItems);
 
+// Filter functionality
 filterButtons.forEach(function(button) {
     button.addEventListener("click", function() {
         filterButtons.forEach(function(btn) {
@@ -44,6 +49,7 @@ filterButtons.forEach(function(button) {
     });
 });
 
+// Dropdown menu functionality
 document.querySelectorAll(".menu-button").forEach(function(button) {
     button.addEventListener("click", function(event) {
         event.stopPropagation();
@@ -60,16 +66,22 @@ document.querySelectorAll(".menu-button").forEach(function(button) {
     });
 });
 
+// Close dropdown when clicking outside
 document.addEventListener("click", function() {
     document.querySelectorAll(".menu-options").forEach(function(menu) {
         menu.classList.remove("show");
     });
 });
 
+// View item details
 function viewItem(name) {
     alert("Item: " + name);
 }
 
+// Edit item
 function editItem(name) {
     alert("Edit item: " + name);
 }
+
+// Initial display
+filterItems();
