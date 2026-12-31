@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Found Items | Lost & Found</title>
+    <link rel="stylesheet" href="manage-found.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- Header -->
+        <header class="header">
+            <nav class="navbar">
+                <h2>Lost & Found</h2>
+
+                <div class="nav-links">
+                    <a href="#">Home</a>
+                    <a href="#" class="active">Found Items</a>
+                    <a href="#">My Listings</a>
+                </div>
+            </nav>
+
+            <div class="header-content">
+                <h1>Manage Found Items</h1>
+                <p>Manage items you have found and reported to help reunite them with their owners.</p>
+            </div>
+        </header>
+
+        <!-- Statistics -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <h2 id="totalCount">12</h2>
+                <p>All Found</p>
+            </div>
+
+            <div class="stat-card">
+                <h2 class="orange" id="unclaimedCount">07</h2>
+                <p>Unclaimed</p>
+            </div>
+
+            <div class="stat-card">
+                <h2 class="green" id="returnedCount">05</h2>
+                <p>Returned</p>
+            </div>
+
+        </section>
+
+        <!-- Found Items Section -->
+        <section class="items-section">
+
+            <div class="section-heading">
+                <h2>My Found Item Listings</h2>
+                <a href="#" class="report-link">My Reports</a>
+            </div>
+
+            <!-- Search -->
+            <div class="search-box">
+                <span>⌕</span>
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search found items..."
+                >
+            </div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="unclaimed">Unclaimed</button>
+                <button class="filter-btn" data-filter="claim-pending">Claim Pending</button>
+                <button class="filter-btn" data-filter="returned">Returned</button>
+            </div>
+
+            <!-- Items -->
+            <div class="item-list" id="itemList">
+
+                <div class="item-card" data-status="unclaimed">
+                    <div class="item-image wallet">👛</div>
+
+                    <div class="item-details">
+                        <h3>Black Wallet</h3>
+                        <p>Accessories · Library</p>
+                        <span class="status unclaimed">Unclaimed</span>
+                        <small>Found: 22 Dec 2026</small>
+                    </div>
+
+                    <div class="item-menu">
+                        <button class="menu-button" aria-label="Wallet actions">⋮</button>
+                        <div class="menu-options">
+                            <button onclick="viewItem('Black Wallet')">View Details</button>
+                            <button onclick="editItem('Black Wallet')">Edit Item</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="item-card" data-status="returned">
+                    <div class="item-image phone">📱</div>
+
+                    <div class="item-details">
+                        <h3>Blue Smartphone</h3>
+                        <p>Electronics · Cafeteria</p>
+                        <span class="status returned">Returned</span>
+                        <small>Found: 19 Dec 2026</small>
+                    </div>
+
+                    <div class="item-menu">
+                        <button class="menu-button" aria-label="Phone actions">⋮</button>
+                        <div class="menu-options">
+                            <button onclick="viewItem('Blue Smartphone')">View Details</button>
+                            <button onclick="editItem('Blue Smartphone')">Edit Item</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="item-card" data-status="claim-pending">
+                    <div class="item-image keys">🔑</div>
+
+                    <div class="item-details">
+                        <h3>Set of Keys</h3>
+                        <p>Personal Items · Classroom</p>
+                        <span class="status claim-pending">Claim Pending</span>
+                        <small>Found: 18 Dec 2026</small>
+                    </div>
+
+                    <div class="item-menu">
+                        <button class="menu-button" aria-label="Keys actions">⋮</button>
+                        <div class="menu-options">
+                            <button onclick="viewItem('Set of Keys')">View Details</button>
+                            <button onclick="editItem('Set of Keys')">Edit Item</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <p id="noResults" class="no-results">No matching items found.</p>
+
+        </section>
+
+        <footer>
+            <p>© 2026 Lost & Found Management System</p>
+        </footer>
+
+    </div>
+
+    <script src="manage-found.js"></script>
+</body>
+</html>
