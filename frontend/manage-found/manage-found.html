@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,7 +31,6 @@
 
         <!-- Statistics -->
         <section class="stats">
-
             <div class="stat-card">
                 <h2 id="totalCount">12</h2>
                 <p>All Found</p>
@@ -46,7 +45,6 @@
                 <h2 class="green" id="returnedCount">05</h2>
                 <p>Returned</p>
             </div>
-
         </section>
 
         <!-- Found Items Section -->
@@ -78,8 +76,21 @@
             <!-- Items -->
             <div class="item-list" id="itemList">
 
+                <!-- Black Wallet -->
                 <div class="item-card" data-status="unclaimed">
-                    <div class="item-image wallet">👛</div>
+
+                    <div class="item-image wallet">
+                        <svg viewBox="0 0 64 64" width="64" height="64"
+                             fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="7" y="16" width="50" height="36" rx="6" fill="#252525"/>
+                            <path d="M7 23L43 10L51 18" stroke="#444"
+                                  stroke-width="3" stroke-linecap="round"/>
+                            <path d="M39 28H57V43H39C34 43 34 28 39 28Z"
+                                  fill="#444"/>
+                            <circle cx="43" cy="35.5" r="2.5" fill="#D1D5DB"/>
+                            <path d="M12 52V56H50V52" stroke="#111" stroke-width="2"/>
+                        </svg>
+                    </div>
 
                     <div class="item-details">
                         <h3>Black Wallet</h3>
@@ -97,8 +108,21 @@
                     </div>
                 </div>
 
+                <!-- Blue Smartphone -->
                 <div class="item-card" data-status="returned">
-                    <div class="item-image phone">📱</div>
+
+                    <div class="item-image phone">
+                        <svg viewBox="0 0 64 64" width="64" height="64"
+                             fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="17" y="4" width="30" height="56" rx="6" fill="#2563EB"/>
+                            <rect x="20" y="10" width="24" height="42" rx="2" fill="#BFDBFE"/>
+                            <path d="M23 38L29 30L34 35L39 25L43 31V50H20V43Z"
+                                  fill="#60A5FA"/>
+                            <circle cx="32" cy="56" r="2" fill="#DBEAFE"/>
+                            <rect x="27" y="6.5" width="10" height="1.5"
+                                  rx="1" fill="#DBEAFE"/>
+                        </svg>
+                    </div>
 
                     <div class="item-details">
                         <h3>Blue Smartphone</h3>
@@ -116,7 +140,9 @@
                     </div>
                 </div>
 
+                <!-- Set of Keys -->
                 <div class="item-card" data-status="claim-pending">
+
                     <div class="item-image keys">🔑</div>
 
                     <div class="item-details">
@@ -141,6 +167,7 @@
 
         </section>
 
+        <!-- Footer -->
         <footer>
             <p>© 2026 Lost & Found Management System</p>
         </footer>
@@ -150,3 +177,4 @@
     <script src="manage-found.js"></script>
 </body>
 </html>
+```
