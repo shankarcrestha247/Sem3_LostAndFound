@@ -32,6 +32,7 @@ function userRow(user) {
   info.append(el('b', '', user.name), el('div', '', user.email), el('div', '', `Registered: ${date}`));
   const badge = el('span', user.isActive ? 'badge yes' : 'badge', user.isActive ? 'Active' : 'Inactive');
   row.append(el('span', 'avatar', user.name.charAt(0).toUpperCase()), info, badge);
+  row.append(statusMenu(user));
   return row;
 }
 
@@ -67,6 +68,29 @@ document.querySelectorAll('[data-filter]').forEach((button) => {
     button.classList.add('on');
     render();
   });
+});
+
+function statusMenu(user) {
+  const menu = el('details', '', '');
+  const button = el('button', '', user.isActive ? 'Deactivate' : 'Activate');
+  button.addEventListener('click', async () => {
+    try {
+      await request(`${API}/${encodeURIComponent(user.id)}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive: !user.isActive }),
+      });
+      await load();
+    } catch (err) {
+      $('message').textContent = err.message;
+    }
+  });
+  menu.append(el('summary', '', '⋮'), button);
+  return menu;
+}
+
+$('logout').addEventListener('click', () => {
+  sessionStorage.removeItem('adminKey');
+  location.reload();
 });
 
 load();
