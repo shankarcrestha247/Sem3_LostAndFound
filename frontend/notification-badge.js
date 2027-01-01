@@ -13,6 +13,11 @@ async function updateNotificationBadges() {
       badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
       badge.hidden = unreadCount === 0;
     });
+    document.querySelectorAll("[data-notifications-link]").forEach((link) => {
+      const label = unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications";
+      link.setAttribute("aria-label", label);
+      link.title = label;
+    });
   } catch {
     // Keep navigation usable when notifications are unavailable.
   }

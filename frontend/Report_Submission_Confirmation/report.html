@@ -16,9 +16,12 @@
       <a href="report.html" class="nav-cta active" aria-current="page">Report Item</a>
       <a href="../mylisting/mylisting.html">My Listings</a>
       <a href="../claims/claims.html">Claims</a>
-      <a href="../notifications/notifications.html" data-notifications-link>Notifications<span class="nav-notification-count" data-notification-count hidden></span></a>
     </nav>
-    <button class="btn-logout" type="button" data-logout>Log out</button>
+    <div class="account">
+      <a class="btn-notifications" href="../notifications/notifications.html" data-notifications-link aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg><span class="nav-notification-count" data-notification-count hidden></span><span class="sr-only">Notifications</span></a>
+      <a class="btn-profile" href="/profile.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg><span>Profile</span></a>
+      <button class="btn-logout" type="button" data-logout>Log out</button>
+    </div>
   </header>
 
   <main>

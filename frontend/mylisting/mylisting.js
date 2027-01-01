@@ -2,6 +2,7 @@ let allReports = [];
 const cards = document.getElementById("cards");
 const message = document.getElementById("listMessage");
 const filter = document.getElementById("filter");
+const placeholderImage = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23edf2f8'/%3E%3Cpath d='M230 220l55-60 42 44 35-35 58 65H220z' fill='%23c8d5e4'/%3E%3Ccircle cx='380' cy='115' r='24' fill='%23c8d5e4'/%3E%3C/svg%3E";
 
 function renderReports() {
   const visible = allReports.filter((report) => !filter.value || report.type === filter.value);
@@ -17,6 +18,15 @@ function renderReports() {
   visible.forEach((report) => {
     const card = document.createElement("article");
     card.className = "listing-card";
+    const image = document.createElement("img");
+    image.src = report.image || placeholderImage;
+    image.alt = report.image ? `Photo of ${report.itemName}` : "No photo available";
+    image.loading = "lazy";
+    image.addEventListener("error", () => {
+      image.src = placeholderImage;
+    }, { once: true });
+    const content = document.createElement("div");
+    content.className = "listing-card-content";
     const badge = document.createElement("span");
     badge.className = `listing-badge ${report.type}`;
     badge.textContent = `${report.type} · ${report.status}`;
@@ -38,7 +48,8 @@ function renderReports() {
     viewClaims.className = "listing-claims-link";
     viewClaims.textContent = "View claims";
     actions.append(viewClaims);
-    card.append(badge, title, description, info, actions);
+    content.append(badge, title, description, info, actions);
+    card.append(image, content);
     cards.append(card);
   });
 }

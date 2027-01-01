@@ -121,6 +121,7 @@ form.addEventListener('submit', async (ev) => {
       }
       throw new Error(data.message || 'Could not submit your report.');
     }
+    LFToast.show(`${reportType === 'found' ? 'Found' : 'Lost'} item report submitted successfully.`);
     showConfirmation(data.report);
   } catch (err) {
     formError.textContent = err.message === 'Failed to fetch' ? 'Could not reach the server. Make sure it is running.' : err.message;
