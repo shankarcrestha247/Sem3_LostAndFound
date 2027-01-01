@@ -3,6 +3,12 @@ import { AppError } from "./AppError.js";
 export const TYPES = ["lost", "found"];
 export const STATUSES = ["open", "pending", "returned"];
 
+export function isValidPhoneNumber(value) {
+  if (typeof value !== "string") return false;
+  const phone = value.trim();
+  return /^[0-9+\-\s()]{7,15}$/.test(phone) && (phone.match(/\d/g) || []).length >= 7;
+}
+
 // Whitelist of allowed sort options (user input is NEVER put into SQL directly)
 const SORTS = {
   newest: "items.item_date DESC, items.id DESC",
@@ -202,7 +208,7 @@ export function parseItemBody(body = {}) {
 
 // Checks the body when someone submits a claim
 export function parseClaimBody(body = {}) {
-  const { name, contact, proof } = body;
+  const { name, contact, proof, claimantPhone } = body;
 
   if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100) {
     return { error: "Name must be 2 to 100 characters" };
@@ -213,5 +219,8 @@ export function parseClaimBody(body = {}) {
   if (typeof proof !== "string" || proof.trim().length < 5 || proof.trim().length > 1000) {
     return { error: "Proof must be 5 to 1000 characters" };
   }
-  return { data: { name: name.trim(), contact: contact.trim(), proof: proof.trim() } };
+  if (!isValidPhoneNumber(claimantPhone)) {
+    return { error: "Enter a valid phone number" };
+  }
+  return { data: { name: name.trim(), contact: contact.trim(), proof: proof.trim(), claimantPhone: claimantPhone.trim() } };
 }

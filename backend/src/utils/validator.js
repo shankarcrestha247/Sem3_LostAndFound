@@ -1,3 +1,5 @@
+import { isValidPhoneNumber } from "./itemHelpers.js";
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Returns an error message if something is wrong, or null 
 export function validateRegister(body = {}) {
@@ -144,6 +146,9 @@ export function validateClaim(b) {
 
   if (!EMAIL_REGEX.test(t(b.claimantEmail)))
     errors.claimantEmail = "A valid email is required";
+
+  if (!isValidPhoneNumber(t(b.claimantPhone)))
+    errors.claimantPhone = "Enter a valid phone number";
 
   return errors;
 }
