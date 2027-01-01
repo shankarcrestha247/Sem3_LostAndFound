@@ -4,6 +4,7 @@ import cors from "cors";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import authRoutes from "./src/routes/authRoutes.js";
+import adminRoutes from "./src/routes/adminRoutes.js";
 import itemRoutes from "./src/routes/itemRoutes.js";
 import appRoutes from "./src/routes/appRoutes.js";
 import pool from "./src/config/db.js";
@@ -28,6 +29,7 @@ app.get("/api/health", async (_req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api", appRoutes);
 app.use("/api/items", itemRoutes);
 
