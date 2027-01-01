@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | Lost & Found</title>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <!-- Shown for a moment while we check who you are -->
+    <p id="loadingView" class="loading">Checking your login...</p>
+
+    <!-- Shown if you are logged in but are NOT an admin (or the server is off) -->
+    <section id="deniedView" class="login-view" hidden>
+      <div class="login-card">
+        <strong class="login-logo">LF &nbsp; Lost &amp; Found</strong>
+        <h1>Cannot open the dashboard</h1>
+        <p id="deniedMessage"></p>
+        <button type="button" id="backToLogin" class="primary-btn">Back to login</button>
+      </div>
+    </section>
+
+    <!-- The dashboard (admins only) -->
+    <div id="dashView" hidden>
+      <aside class="sidebar" id="adminSidebar">
+        <div class="sidebar-heading">
+          <a class="sidebar-brand" href="admin.html">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M6 12.5 16 6l10 6.5v12H6z" />
+                <path d="M12 24.5v-8h8v8M22 8.5v-3" />
+                <circle cx="23" cy="8" r="3.5" />
+              </svg>
+            </span>
+            <span class="brand-copy"><strong>Lost &amp; Found</strong><small>Admin dashboard</small></span>
+          </a>
+          <button id="sidebarToggle" class="sidebar-toggle" type="button" aria-controls="adminNav" aria-expanded="true" aria-label="Minimize sidebar" title="Minimize sidebar">‹</button>
+        </div>
+        <nav class="sidebar-nav" id="adminNav" aria-label="Admin navigation">
+          <span class="nav-heading">Workspace</span>
+          <button class="tab-btn active" type="button" data-tab="overview" title="Overview"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></svg></span><span class="nav-label">Overview</span></button>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <span class="admin-avatar" id="adminAvatar" aria-hidden="true">A</span>
+            <span class="admin-user-details"><small>Signed in as</small><strong id="adminName"></strong></span>
+          </div>
+          <button id="logoutBtn" class="sidebar-logout" type="button" aria-label="Log out" title="Log out">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M14 8l4 4-4 4M18 12H9" /></svg>
+            <span class="logout-label">Log out</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="dashboard-content">
+        <header class="topbar">
+          <div><span class="topbar-kicker">ADMINISTRATION</span><strong>Control panel</strong></div>
+        </header>
+
+      <main>
+        <!-- Overview -->
+        <section id="tab-overview" class="tab">
+          <h1>Overview</h1>
+          <div id="statCards" class="stats"></div>
+          <h2>Latest reports</h2>
+          <div class="table-wrap"><table id="recentTable"></table></div>
+        </section>
+      </main>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="admin.js"></script>
+  </body>
+</html>

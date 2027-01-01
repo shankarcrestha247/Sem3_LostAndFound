@@ -5,17 +5,21 @@ main { max-width: 1040px; margin: auto; padding: 32px 20px 64px; }
 .filter-label { display: flex; align-items: center; gap: 8px; color: #5b6672; font-size: 13px; }
 select { border: 1px solid #d7e0eb; border-radius: 8px; padding: 10px; background: #fff; color: #102a50; }
 .list-message { margin-top: 28px; padding: 18px; background: #fff; border: 1px solid #e5ebf2; border-radius: 12px; }
-.listing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 26px; }
-.listing-card { padding: 20px; background: #fff; border: 1px solid #e5ebf2; border-radius: 14px; box-shadow: 0 4px 16px #102a5008; }
+.listing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 290px)); justify-content: start; gap: 16px; margin-top: 26px; }
+.listing-card { display: flex; flex-direction: column; width: 100%; height: 480px; min-width: 0; overflow: hidden; padding: 0; background: #fff; border: 1px solid #e0e7ef; border-radius: 14px; box-shadow: 0 5px 16px #102a5008; transition: transform .16s, box-shadow .16s; }
+.listing-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px #102a5012; }
+.listing-card > img { display: block; flex: 0 0 165px; width: 100%; height: 165px; object-fit: cover; background: #e5ecf3; }
+.listing-card-content { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 14px; }
 .listing-badge { display: inline-block; padding: 5px 9px; border-radius: 999px; color: #1d4a8f; background: #edf4ff; font-size: 11px; font-weight: 700; text-transform: capitalize; }
 .listing-badge.found { color: #17694a; background: #e6f6ee; }
-.listing-card h2 { margin: 14px 0 6px; color: #102a50; font-size: 19px; }
-.listing-card > p { min-height: 42px; color: #68778a; font-size: 13px; line-height: 1.5; }
-.listing-card dl { margin-top: 16px; }
-.listing-card dl div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #eef1f5; font-size: 12px; }
+.listing-card h2 { overflow: hidden; margin: 8px 0 6px; color: #102a50; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.listing-card > .listing-card-content > p { display: -webkit-box; min-height: 36px; overflow: hidden; color: #68778a; font-size: 12px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.listing-card dl { margin-top: 12px; }
+.listing-card dl div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; padding: 7px 0; border-top: 1px solid #eef1f5; font-size: 12px; }
 .listing-card dt { color: #68778a; }
-.listing-card dd { color: #102a50; text-align: right; }
-.listing-actions { display: flex; margin-top: 16px; }
+.listing-card dd { min-width: 0; overflow: hidden; color: #102a50; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.listing-actions { display: flex; margin-top: auto; padding-top: 14px; }
 .listing-claims-link { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px; border-radius: 8px; background: #1f5cc8; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; }
+.listing-claims-link:hover { background: #174da9; text-decoration: none; }
 .listing-claims-link:focus-visible { outline: 3px solid #9cbaf0; outline-offset: 2px; }
 @media (max-width: 700px) { header { position: static; } header nav { order: 3; width: 100%; } main { padding: 24px 16px 48px; } }

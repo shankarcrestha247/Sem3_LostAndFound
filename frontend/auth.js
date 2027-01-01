@@ -52,4 +52,27 @@
       return token ? { Authorization: `Bearer ${token}` } : {};
     },
   };
+
+  let toastTimer;
+  let toastElement;
+  window.LFToast = {
+    show(message) {
+      if (!toastElement) {
+        toastElement = document.createElement("div");
+        toastElement.className = "lf-toast";
+        toastElement.setAttribute("role", "status");
+        toastElement.setAttribute("aria-live", "polite");
+        toastElement.hidden = true;
+        document.body.append(toastElement);
+      }
+      toastElement.textContent = message;
+      toastElement.hidden = false;
+      toastElement.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastElement.classList.remove("visible");
+        toastElement.hidden = true;
+      }, 3200);
+    },
+  };
 })();

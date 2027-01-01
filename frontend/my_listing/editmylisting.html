@@ -14,13 +14,17 @@
         <a href="/dashboard.html">Home</a>
         <a href="/index.html">Lost Items</a>
         <a href="/found/found.html">Found Items</a>
-        <a href="/Report Submission Confirmation/report.html">Report Item</a>
+        <a href="/Report_Submission_Confirmation/report.html">Report Item</a>
         <a href="/my_listing/editmylisting.html" class="active">My Listing</a>
         <a href="/claims/claims.html">Claims</a>
         <a href="/report_status_tracking/track.html">Track Report</a>
       </nav>
 
-      <a href="/login/login.html" class="logout" data-logout>Log out</a>
+      <div class="account-actions">
+        <a href="/notifications/notifications.html" class="btn-notifications" data-notifications-link aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg><span class="nav-notification-count" data-notification-count hidden></span><span class="sr-only">Notifications</span></a>
+        <a href="/profile.html" class="profile-link"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg><span>Profile</span></a>
+        <a href="/login/login.html" class="logout" data-logout>Log out</a>
+      </div>
     </header>
 
     <main>
@@ -220,6 +224,7 @@
     </dialog>
 
     <script src="/auth.js"></script>
+    <script src="/notification-badge.js"></script>
     <script src="editmylisting.js"></script>
   </body>
 </html>

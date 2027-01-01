@@ -23,7 +23,7 @@ function render() {
   document.getElementById("markAll").disabled = filtered.every(isRead);
   document.getElementById("list").innerHTML = filtered.length ? filtered.map((notification) => `
     <li class="notification-item ${isRead(notification) ? "" : "unread"}" data-id="${esc(notification.id)}" tabindex="0" role="button" aria-label="${isRead(notification) ? "Read" : "Unread"}: ${esc(notification.title)}">
-      <span class="notification-icon" aria-hidden="true">${notification.status === "Approved" ? "✓" : notification.status === "Declined" ? "×" : "◷"}</span>
+      <span class="notification-icon" aria-hidden="true">${["Approved", "Verified"].includes(notification.status) ? "✓" : ["Declined", "Rejected"].includes(notification.status) ? "×" : "◷"}</span>
       <div class="notification-copy"><h2>${esc(notification.title)}</h2><p>${esc(notification.message)}</p><a class="notification-link" href="../claims/claims.html">View claims</a></div>
       <time datetime="${esc(notification.createdAt)}">${esc(new Date(notification.createdAt).toLocaleString())}</time>
       <span class="notification-dot" aria-hidden="true"></span>
@@ -80,6 +80,7 @@ document.getElementById("markAll").addEventListener("click", () => {
     .forEach((notification) => readIds.add(notification.id));
   saveReadIds();
   render();
+  LFToast.show("Notifications marked as read.");
 });
 
 initNotifications();

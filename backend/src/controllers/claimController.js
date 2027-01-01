@@ -40,6 +40,7 @@ export async function addClaim(req, res) {
     name: req.user.name,
     contact: req.user.email,
     proof: req.body?.proof,
+    claimantPhone: req.body?.claimantPhone,
   });
   if (error) {
     throw new AppError(error, 400);

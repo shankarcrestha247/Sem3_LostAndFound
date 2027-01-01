@@ -69,7 +69,9 @@ const server = app.listen(0, async () => {
     r = await json(base, '/register/register.html');
     ok(r.status === 200 && (await r.text()).includes('register.js'), 'page: registration is served by the main app');
     r = await json(base, '/dashboard.html'); j = await r.text();
-    ok(r.status === 200 && j.includes('dashboard.js') && j.includes('lostShelf') && j.includes('foundShelf') && j.includes('nav-cta'), 'page: dashboard has separate item shelves and report shortcut');
+    ok(r.status === 200 && j.includes('dashboard.js') && j.includes('lostShelf') && j.includes('foundShelf') && !j.includes('data-shelf-count=') && j.includes('id="lostShelfTitle">Recently lost') && j.includes('id="foundShelfTitle">Recently found') && j.includes('Browse recently found items') && j.includes('nav-cta') && j.includes('report.html?type=lost') && j.includes('report.html?type=found'), 'page: dashboard has centered item shelves without a count label and direct report actions');
+    r = await json(base, '/mylisting/mylisting.html'); j = await r.text();
+    ok(r.status === 200 && j.includes('id="cards"') && j.includes('mylisting.js'), 'page: my listings renders report cards');
     r = await fetch(base + '/', { redirect: 'manual' });
     ok(r.status === 302 && r.headers.get('location') === '/login/login.html', 'page: opening the site starts at login');
     r = await json(base, '/login/login.css');

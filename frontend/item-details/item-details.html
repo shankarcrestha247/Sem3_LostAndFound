@@ -14,7 +14,11 @@
       <a href="../index.html">Lost Items</a>
       <a href="../found.html">Found Items</a>
     </nav>
-    <button class="btn-logout" type="button" data-logout>Log out</button>
+    <div class="account">
+      <a class="btn-notifications" href="../notifications/notifications.html" data-notifications-link aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg><span class="nav-notification-count" data-notification-count hidden></span><span class="sr-only">Notifications</span></a>
+      <a class="btn-profile" href="/profile.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg><span>Profile</span></a>
+      <button class="btn-logout" type="button" data-logout>Log out</button>
+    </div>
   </header>
   <main>
     <h1>Item details</h1>
@@ -22,6 +26,7 @@
     <p><a href="../index.html">Return to lost items</a> · <a href="../found.html">Browse found items</a></p>
   </main>
   <script src="../auth.js"></script>
+  <script src="../notification-badge.js"></script>
   <script src="../details.js"></script>
   <script src="item-details.js"></script>
 </body>

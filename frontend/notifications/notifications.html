@@ -14,12 +14,16 @@
       <a href="../dashboard.html">Dashboard</a>
       <a href="../index.html">Lost Items</a>
       <a href="../found.html">Found Items</a>
-      <a href="../Report Submission Confirmation/report.html">Report Item</a>
+      <a href="../Report_Submission_Confirmation/report.html">Report Item</a>
       <a href="../mylisting/mylisting.html">My Listings</a>
       <a href="../claims/claims.html">Claims</a>
-      <a href="notifications.html" class="active" aria-current="page" data-notifications-link>Notifications<span class="nav-notification-count" data-notification-count hidden></span></a>
     </nav>
-    <div class="account"><span>Hi, <b data-user-name>there</b></span><button class="btn-logout" type="button" data-logout>Log out</button></div>
+    <div class="account">
+      <span>Hi, <b data-user-name>there</b></span>
+      <a class="btn-notifications active" href="notifications.html" aria-current="page" data-notifications-link aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg><span class="nav-notification-count" data-notification-count hidden></span><span class="sr-only">Notifications</span></a>
+      <a class="btn-profile" href="/profile.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg><span>Profile</span></a>
+      <button class="btn-logout" type="button" data-logout>Log out</button>
+    </div>
   </header>
 
   <main class="notifications-main">

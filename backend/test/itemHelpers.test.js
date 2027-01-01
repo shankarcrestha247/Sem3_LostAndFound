@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildWhere, isRealDate, parseFilters, parseItemBody } from "../src/utils/itemHelpers.js";
+import { buildWhere, isRealDate, isValidPhoneNumber, parseFilters, parseItemBody, parseClaimBody } from "../src/utils/itemHelpers.js";
+import { validateClaim } from "../src/utils/validator.js";
 
 test("validates real calendar dates", () => {
   assert.equal(isRealDate("2024-02-29"), true);
@@ -39,4 +40,21 @@ test("keeps search input parameterized and validates status filters", () => {
   assert.equal(query.whereClause.includes(search), false);
   assert.equal(query.values[0], `%${search}%`);
   assert.throws(() => parseFilters({ lifecycleStatus: "approved" }), /lifecycleStatus must be/);
+});
+
+test("requires a valid claimant phone number before accepting a claim", () => {
+  const phone = "+977 9812345678";
+  assert.equal(isValidPhoneNumber(phone), true);
+  assert.equal(isValidPhoneNumber("+++++++"), false);
+  assert.equal(isValidPhoneNumber("12345"), false);
+
+  const claim = {
+    detailType: "Unique mark or damage",
+    answer: "A scratch on the left handle",
+    claimantEmail: "owner@example.com",
+    claimantPhone: phone,
+  };
+  assert.deepEqual(validateClaim(claim), {});
+  assert.ok(validateClaim({ ...claim, claimantPhone: "12345" }).claimantPhone);
+  assert.ok(parseClaimBody({ name: "Claimant", contact: claim.claimantEmail, proof: claim.answer }).error);
 });

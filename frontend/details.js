@@ -2,6 +2,10 @@
 const LF_API = location.port === '5000' ? '' : 'http://localhost:5000';
 const LF_PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='110'><rect width='150' height='110' fill='%23e5ecf3'/><text x='75' y='60' font-size='12' text-anchor='middle' fill='%235b6672'>No image</text></svg>";
 const lfEsc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const validClaimantPhone = (value) => {
+  const phone = String(value || '').trim();
+  return /^[0-9+\-\s()]{7,15}$/.test(phone) && (phone.match(/\d/g) || []).length >= 7;
+};
 let lfOwnedReportIdsRequest = null;
 
 async function lfIsOwnedReport(itemId) {
@@ -117,9 +121,11 @@ async function openFinderReport(item) {
       <input id="lfFoundLocation" name="locationFound" type="text" maxlength="150" placeholder="Building, room, or nearby landmark" required>
       <label for="lfFoundDetails">Describe the item and any identifying details</label>
       <textarea id="lfFoundDetails" name="details" rows="4" maxlength="2000" placeholder="Mention its condition, markings, or other details that can confirm it" required></textarea>
+      <label for="lfFinderPhone">Your phone number</label>
+      <input id="lfFinderPhone" name="claimantPhone" type="tel" maxlength="15" autocomplete="tel" placeholder="+977 98XXXXXXXX" required>
       <label>Photo (optional)</label>
       <label class="lf-drop"><input type="file" name="image" accept="image/jpeg,image/png,image/webp" hidden><span>+ Add a photo of the item</span></label>
-      <p class="lf-account-note">Sending as ${lfEsc(user.name)} · ${lfEsc(user.email)}</p>
+      <p class="lf-account-note">Sending as ${lfEsc(user.name)} · ${lfEsc(user.email)}. Your contact details are shared with the reporter after an admin verifies your claim.</p>
       <p class="lf-err" id="lfFinderErr" role="alert"></p>
       <div class="lf-actions">
         <button type="button" class="lf-btn grey" data-act="back">Back</button>
@@ -140,9 +146,11 @@ async function openFinderReport(item) {
     error.textContent = '';
     const locationFound = form.elements.locationFound.value.trim();
     const details = form.elements.details.value.trim();
+    const claimantPhone = form.elements.claimantPhone.value.trim();
     const file = fileInput.files[0];
     if (locationFound.length < 2) { error.textContent = 'Enter where you found the item.'; return; }
     if (details.length < 10) { error.textContent = 'Add at least 10 characters of identifying details.'; return; }
+    if (!validClaimantPhone(claimantPhone)) { error.textContent = 'Enter a valid phone number with at least 7 digits.'; return; }
     if (file && file.size > 5 * 1024 * 1024) { error.textContent = 'Photo must be under 5 MB.'; return; }
 
     const submit = form.querySelector('button[type=submit]');
@@ -158,6 +166,7 @@ async function openFinderReport(item) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || Object.values(data.errors || {})[0] || 'Could not send your report.');
+      LFToast.show('Finder report submitted successfully.');
       showFinderReportSent(modal, data.claim.id);
     } catch (submitError) {
       error.textContent = submitError.message === 'Failed to fetch' ? 'Could not reach the server. Make sure it is running.' : submitError.message;
@@ -171,7 +180,7 @@ function showFinderReportSent(modal, reportId) {
   modal.innerHTML = `<button class="lf-x" aria-label="Close" type="button">Ã—</button>
     <div class="lf-done"><div class="tick">âœ“</div>
       <h3 class="lf-title big">Report sent</h3>
-      <p>The person who reported this item can now review your details. The listing is marked Pending while they check it.</p>
+      <p>The reporter will review your details. If they approve, an admin verifies the claim. The reporter can see your email and phone only after verification.</p>
       <p>Reference ID: <b>${lfEsc(reportId)}</b></p>
       <button type="button" class="lf-btn blue" data-act="ok">Okay</button></div>`;
   modal.querySelector('.lf-x').addEventListener('click', () => { lfClose(); location.reload(); });
@@ -185,7 +194,7 @@ async function openVerify(item) {
     const next = encodeURIComponent(location.pathname + location.search);
     const modal = lfModal(`
       <h3 class="lf-title big">Sign in to claim this item</h3>
-      <p class="lf-info">Your account is used to track your claim and share your contact details only if the finder approves it.</p>
+      <p class="lf-info">Your account is used to track your claim. Your contact details are shared with the finder only after an admin verifies the claim.</p>
       <div class="lf-actions"><button type="button" class="lf-btn grey" data-act="back">Back</button><a class="lf-btn blue" href="/login/login.html?next=${next}">Sign in</a></div>`);
     modal.querySelector('[data-act=back]').addEventListener('click', () => openDetails(item, 'found'));
     return;
@@ -214,7 +223,9 @@ async function openVerify(item) {
       <select id="lfType" name="detailType">${types.map((t) => `<option value="${lfEsc(t)}">${lfEsc(t)}</option>`).join('')}</select>
       <label for="lfAnswer">${lfEsc(info.question)}</label>
       <input id="lfAnswer" name="answer" type="text" maxlength="500" autocomplete="off">
-      <p class="lf-account-note">Submitting as ${lfEsc(user.name)} · ${lfEsc(user.email)}. The finder sees your email only if they approve your claim.</p>
+      <label for="lfClaimantPhone">Your phone number</label>
+      <input id="lfClaimantPhone" name="claimantPhone" type="tel" maxlength="15" autocomplete="tel" placeholder="+977 98XXXXXXXX" required>
+      <p class="lf-account-note">Your email and phone are shared with the finder after an admin verifies your claim.</p>
       <label>Upload item photo</label>
       <label class="lf-drop"><input type="file" name="image" accept="image/jpeg,image/png" hidden><span>+ Choose image JPG or PNG</span></label>
       <p class="lf-err" id="lfErr"></p>
@@ -237,8 +248,10 @@ async function openVerify(item) {
     err.textContent = '';
     const fd = new FormData(form);
     const answer = (fd.get('answer') || '').trim();
+    const claimantPhone = String(fd.get('claimantPhone') || '').trim();
     const file = fd.get('image');
     if (answer.length < 3) { err.textContent = 'Please answer the question (min 3 characters).'; return; }
+    if (!validClaimantPhone(claimantPhone)) { err.textContent = 'Enter a valid phone number with at least 7 digits.'; return; }
     if (file && file.size > 5 * 1024 * 1024) { err.textContent = 'Image must be under 5 MB.'; return; }
     if (file && !file.size) fd.delete('image');
 
@@ -248,6 +261,7 @@ async function openVerify(item) {
       const res = await fetch(`${LF_API}/api/found/${encodeURIComponent(item.id)}/claims`, { method: 'POST', headers: LFSession.authHeaders(), body: fd });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || Object.values(data.errors || {})[0] || 'Something went wrong');
+      LFToast.show('Claim submitted successfully.');
       showClaimSent(modal, data.claim.id);
     } catch (ex) {
       err.textContent = ex.message === 'Failed to fetch' ? 'Could not reach the server. Make sure it is running.' : ex.message;
@@ -260,7 +274,7 @@ function showClaimSent(modal, claimId) {
   modal.innerHTML = `<button class="lf-x" aria-label="Close" type="button">×</button>
     <div class="lf-done"><div class="tick">✓</div>
       <h3 class="lf-title big">Claim submitted</h3>
-      <p>The finder will review your answer. You will hear back by email if it is approved.</p>
+      <p>The finder will review your answer. If they approve, an admin verifies the claim. Your email and phone are shared with the finder only after verification.</p>
       <p>Reference ID: <b>${lfEsc(claimId)}</b></p>
       <button type="button" class="lf-btn blue" data-act="ok">Okay</button></div>`;
   modal.querySelector('.lf-x').addEventListener('click', () => { lfClose(); location.reload(); });

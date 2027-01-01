@@ -14,18 +14,41 @@
       <a href="dashboard.html" class="active" aria-current="page">Dashboard</a>
       <a href="index.html">Lost Items</a>
       <a href="found.html">Found Items</a>
-      <a class="nav-cta" href="Report Submission Confirmation/report.html">Report Item</a>
+      <a class="nav-cta" href="Report_Submission_Confirmation/report.html">Report Item</a>
       <a href="mylisting/mylisting.html">My Listings</a>
       <a href="claims/claims.html">Claims</a>
-      <a href="notifications/notifications.html" data-notifications-link>Notifications<span class="nav-notification-count" data-notification-count hidden></span></a>
     </nav>
-    <div class="account"><span>Hi, <b data-user-name>there</b></span><button class="btn-logout" type="button" data-logout>Log out</button></div>
+    <div class="account">
+      <span>Hi, <b data-user-name>there</b></span>
+      <a class="btn-notifications" href="notifications/notifications.html" data-notifications-link aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg><span class="nav-notification-count" data-notification-count hidden></span><span class="sr-only">Notifications</span></a>
+      <a class="btn-profile" href="/profile.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg><span>Profile</span></a>
+      <button class="btn-logout" type="button" data-logout>Log out</button>
+    </div>
   </header>
   <main class="dashboard">
-    <section class="welcome">
-      <p class="eyebrow">YOUR COMMUNITY DASHBOARD</p>
-      <h1>Welcome back, <span data-user-name>there</span>.</h1>
-      <p>Report an item, browse recent discoveries, or check the status of your listings.</p>
+    <section class="dashboard-search" aria-label="Search community listings">
+      <div class="dashboard-search-copy">
+        <p class="eyebrow">COMMUNITY LISTINGS</p>
+        <h1>Find what you're looking for</h1>
+        <p>Search lost and found items by name, category, or location.</p>
+      </div>
+      <form class="dashboard-search-form" id="dashboardSearchForm" role="search">
+        <label class="dashboard-search-label" for="dashboardSearch">Search lost and found items</label>
+        <input id="dashboardSearch" name="q" type="search" placeholder="Search by name, category, or location" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+    </section>
+    <section class="report-actions" aria-label="Report a lost or found item">
+      <a class="report-action lost-action" href="Report_Submission_Confirmation/report.html?type=lost">
+        <span class="report-action-icon" aria-hidden="true">?</span>
+        <span class="report-action-copy"><small>NEED HELP FINDING IT?</small><strong>Lost something?</strong><span>Report it so the community can help.</span></span>
+        <span class="report-action-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="report-action found-action" href="Report_Submission_Confirmation/report.html?type=found">
+        <span class="report-action-icon" aria-hidden="true">✓</span>
+        <span class="report-action-copy"><small>HELP IT FIND ITS OWNER</small><strong>Found something?</strong><span>Share the details and reunite it.</span></span>
+        <span class="report-action-arrow" aria-hidden="true">→</span>
+      </a>
     </section>
     <section class="stats" aria-label="Community listing totals">
       <article><span class="stat-icon" aria-hidden="true">↗</span><div><span class="stat-value" id="lostCount">—</span><p>Lost items</p></div></article>
@@ -35,25 +58,25 @@
     <section class="item-shelves" aria-label="Recent community items">
       <section class="item-shelf" aria-labelledby="lostShelfTitle">
         <div class="shelf-heading">
-          <div><p class="shelf-kicker">COMMUNITY BOARD</p><h2 id="lostShelfTitle">Recently lost</h2></div>
-          <div class="shelf-actions">
-            <a href="index.html">See all lost items</a>
-            <button type="button" class="shelf-arrow" data-scroll-target="lostShelf" data-direction="-1" aria-label="Scroll lost items left">‹</button>
-            <button type="button" class="shelf-arrow" data-scroll-target="lostShelf" data-direction="1" aria-label="Scroll lost items right">›</button>
-          </div>
+          <div><h2 id="lostShelfTitle">Recently lost</h2><p class="shelf-description">Browse recent reports from your community.</p></div>
+          <a class="shelf-view-all" href="index.html">See all lost items <span aria-hidden="true">→</span></a>
         </div>
-        <div class="shelf-track" id="lostShelf" aria-label="Recently lost items" tabindex="0"></div>
+        <div class="shelf-carousel" role="group" aria-label="Browse recently lost items">
+          <button type="button" class="shelf-arrow" data-scroll-target="lostShelf" data-direction="-1" aria-label="Show previous lost items" disabled>‹</button>
+          <div class="shelf-track" id="lostShelf" aria-label="Recently lost items" tabindex="0"></div>
+          <button type="button" class="shelf-arrow" data-scroll-target="lostShelf" data-direction="1" aria-label="Show next lost items">›</button>
+        </div>
       </section>
       <section class="item-shelf" aria-labelledby="foundShelfTitle">
         <div class="shelf-heading">
-          <div><p class="shelf-kicker">NEW DISCOVERIES</p><h2 id="foundShelfTitle">Recently found</h2></div>
-          <div class="shelf-actions">
-            <a href="found.html">See all found items</a>
-            <button type="button" class="shelf-arrow" data-scroll-target="foundShelf" data-direction="-1" aria-label="Scroll found items left">‹</button>
-            <button type="button" class="shelf-arrow" data-scroll-target="foundShelf" data-direction="1" aria-label="Scroll found items right">›</button>
-          </div>
+          <div><h2 id="foundShelfTitle">Recently found</h2><p class="shelf-description">Explore items recently handed in by others.</p></div>
+          <a class="shelf-view-all" href="found.html">See all found items <span aria-hidden="true">→</span></a>
         </div>
-        <div class="shelf-track" id="foundShelf" aria-label="Recently found items" tabindex="0"></div>
+        <div class="shelf-carousel" role="group" aria-label="Browse recently found items">
+          <button type="button" class="shelf-arrow" data-scroll-target="foundShelf" data-direction="-1" aria-label="Show previous found items" disabled>‹</button>
+          <div class="shelf-track" id="foundShelf" aria-label="Recently found items" tabindex="0"></div>
+          <button type="button" class="shelf-arrow" data-scroll-target="foundShelf" data-direction="1" aria-label="Show next found items">›</button>
+        </div>
       </section>
     </section>
   </main>

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import pool from "../config/db.js";
 import { AppError } from "../utils/AppError.js";
+import { isValidPhoneNumber } from "../utils/itemHelpers.js";
 import { removeUploadedImage } from "../middleware/uploadItemImage.js";
 import {
   CATEGORIES,
@@ -129,6 +130,11 @@ export async function submitFinderReport(req, res) {
     await removeFile(req);
     throw new AppError("Enter where you found the item and at least 10 characters of identifying details.", 400);
   }
+  const claimantPhone = String(req.body?.claimantPhone || "").trim();
+  if (!isValidPhoneNumber(claimantPhone)) {
+    await removeFile(req);
+    throw new AppError("Enter a valid phone number.", 400);
+  }
 
   const client = await pool.connect();
   const image = req.file ? `/uploads/items/${req.file.filename}` : null;
@@ -148,10 +154,10 @@ export async function submitFinderReport(req, res) {
 
     const proof = `Found at: ${locationFound}\n\nDetails: ${details}`;
     const result = await client.query(
-      `INSERT INTO claims (item_id, name, contact, proof, status, claimant_email, detail_type, answer, image)
-       VALUES ($1, $2, $3, $4, 'pending', $5, 'Finder report', $4, $6)
+      `INSERT INTO claims (item_id, name, contact, proof, status, claimant_email, claimant_phone, detail_type, answer, image)
+       VALUES ($1, $2, $3, $4, 'pending', $5, $6, 'Finder report', $4, $7)
        RETURNING id, status`,
-      [itemId, req.user.name, req.user.email, proof, req.user.email, image],
+      [itemId, req.user.name, req.user.email, proof, req.user.email, claimantPhone, image],
     );
     await client.query("UPDATE items SET status = 'pending', updated_at = NOW() WHERE id = $1", [itemId]);
     await client.query("COMMIT");
@@ -190,7 +196,7 @@ export async function getMyReports(req, res) {
 
 async function claimsVisibleToUser(user) {
   const result = await pool.query(
-    `SELECT c.id, c.item_id, c.name, c.contact, c.proof, c.status, c.claimant_email,
+    `SELECT c.id, c.item_id, c.name, c.contact, c.proof, c.status, c.claimant_email, c.claimant_phone,
             c.detail_type, c.answer, c.image, c.created_at,
             i.title AS item_name, i.type AS item_type, i.reporter_id
      FROM claims c JOIN items i ON i.id = c.item_id
@@ -217,7 +223,9 @@ export async function getMyClaims(req, res) {
       image: claim.image || null,
       status: claim.status[0].toUpperCase() + claim.status.slice(1),
       createdAt: claim.created_at,
-      ...(direction === "submitted" || claim.status === "approved" ? { email: claim.claimant_email || claim.contact } : {}),
+      ...(direction === "received" && claim.status === "verified"
+        ? { email: claim.claimant_email || claim.contact, phone: claim.claimant_phone || "" }
+        : {}),
     };
   }));
 }
@@ -226,22 +234,42 @@ export async function getMyNotifications(req, res) {
   const rows = await claimsVisibleToUser(req.user);
   const notifications = rows.flatMap((claim) => {
     const ownerView = claim.reporter_id === req.user.id;
-    const status = claim.status[0].toUpperCase() + claim.status.slice(1);
+    const status = claim.status === "approved"
+      ? "Pending"
+      : claim.status[0].toUpperCase() + claim.status.slice(1);
     const itemName = claim.item_name;
     const notification = ownerView
       ? {
-          id: `claim-${claim.id}-received-${status.toLowerCase()}`, group: "claims", itemId: String(claim.item_id),
-          title: status === "Pending" ? "A claim needs your review" : `Claim ${status.toLowerCase()}`,
-          message: status === "Pending"
+          id: `claim-${claim.id}-received-${claim.status}`,
+          group: "claims",
+          itemId: String(claim.item_id),
+          title: claim.status === "pending" ? "A claim needs your review"
+            : claim.status === "approved" ? "Claim approved; admin review pending"
+              : claim.status === "verified" ? "Claim verified; item claimed"
+                : `Claim ${claim.status}`,
+          message: claim.status === "pending"
             ? `${claim.name} submitted details about ${itemName}. Review the claim in My Claims.`
-            : `The claim for ${itemName} is ${status.toLowerCase()}.`,
+            : claim.status === "approved"
+              ? `You approved ${claim.name}'s claim for ${itemName}. Contact details will be available in My Claims after an admin verifies the claim.`
+              : claim.status === "verified"
+                ? `An admin verified the claim for ${itemName}; the item is now marked Claimed. Contact details are available in My Claims.`
+                : `The claim for ${itemName} was ${claim.status}.`,
         }
       : {
-          id: `claim-${claim.id}-submitted-${status.toLowerCase()}`, group: "claims", itemId: String(claim.item_id),
-          title: status === "Pending" ? "Your claim is being reviewed" : `Your claim was ${status.toLowerCase()}`,
-          message: status === "Pending"
+          id: `claim-${claim.id}-submitted-${claim.status}`,
+          group: "claims",
+          itemId: String(claim.item_id),
+          title: claim.status === "pending" ? "Your claim is being reviewed"
+            : claim.status === "approved" ? "Reporter approved; admin review pending"
+              : claim.status === "verified" ? "Claim verified; item claimed"
+                : `Your claim was ${claim.status}`,
+          message: claim.status === "pending"
             ? `Your report about ${itemName} is waiting for the item reporter to review.`
-            : `The item reporter ${status === "Approved" ? "approved" : "declined"} your claim for ${itemName}.`,
+            : claim.status === "approved"
+              ? `The item reporter approved your claim for ${itemName}. An admin must verify it before the item is marked Claimed.`
+              : claim.status === "verified"
+                ? `An admin verified your claim for ${itemName}; the item is now marked Claimed.`
+                : `The item reporter or admin ${claim.status} your claim for ${itemName}.`,
         };
     return [{ ...notification, status, createdAt: claim.created_at }];
   });
@@ -251,12 +279,15 @@ export async function getMyNotifications(req, res) {
 export async function getVerification(req, res) {
   const id = parseId(req.params.id);
   const result = await pool.query(
-    "SELECT id, title, status, verification_question FROM items WHERE id = $1 AND type = 'found'",
+    `SELECT i.id, i.title, i.status, i.verification_question,
+            EXISTS (SELECT 1 FROM claims c WHERE c.item_id = i.id AND c.status = 'approved') AS awaiting_verification
+     FROM items i WHERE i.id = $1 AND i.type = 'found'`,
     [id],
   );
   const item = result.rows[0];
   if (!item) throw new AppError("Found item not found", 404);
   if (item.status === "returned") throw new AppError("This item has already been claimed", 409);
+  if (item.awaiting_verification) throw new AppError("This item is awaiting admin verification", 409);
   res.json({ id: String(item.id), itemName: item.title, question: item.verification_question || "Describe a unique detail of this item" });
 }
 
@@ -294,16 +325,22 @@ export async function createOwnershipClaim(req, res) {
   try {
     await client.query("BEGIN");
     const locked = await client.query("SELECT status FROM items WHERE id = $1 FOR UPDATE", [itemId]);
-    if (!locked.rows[0] || locked.rows[0].status === "returned") throw new AppError("This item has already been claimed", 409);
+    if (!locked.rows[0]) throw new AppError("Found item not found", 404);
+    if (locked.rows[0].status === "returned") throw new AppError("This item has already been claimed", 409);
+    const awaitingVerification = await client.query(
+      "SELECT 1 FROM claims WHERE item_id = $1 AND status = 'approved' LIMIT 1",
+      [itemId],
+    );
+    if (awaitingVerification.rowCount) throw new AppError("This item is awaiting admin verification", 409);
     const existing = await client.query(
-      "SELECT 1 FROM claims WHERE item_id = $1 AND LOWER(claimant_email) = LOWER($2) AND status <> 'declined'",
+      "SELECT 1 FROM claims WHERE item_id = $1 AND LOWER(claimant_email) = LOWER($2) AND status NOT IN ('declined', 'rejected')",
       [itemId, req.user.email],
     );
     if (existing.rowCount) throw new AppError("You have already submitted a claim for this item", 409);
     const result = await client.query(
-      `INSERT INTO claims (item_id, name, contact, proof, status, claimant_email, detail_type, answer, image)
-       VALUES ($1, $2, $3, $4, 'pending', $5, $6, $7, $8) RETURNING id`,
-      [itemId, req.user.name, req.user.email, answer, req.user.email, detailType, answer, image],
+      `INSERT INTO claims (item_id, name, contact, proof, status, claimant_email, claimant_phone, detail_type, answer, image)
+       VALUES ($1, $2, $3, $4, 'pending', $5, $6, $7, $8, $9) RETURNING id`,
+      [itemId, req.user.name, req.user.email, answer, req.user.email, String(body.claimantPhone).trim(), detailType, answer, image],
     );
     await client.query("UPDATE items SET status = 'pending', updated_at = NOW() WHERE id = $1", [itemId]);
     await client.query("COMMIT");
@@ -332,7 +369,9 @@ export async function listOwnershipClaims(req, res) {
     detailType: claim.detail_type || "Other", answer: claim.answer || claim.proof,
     image: claim.image || null, status: claim.status[0].toUpperCase() + claim.status.slice(1),
     createdAt: claim.created_at,
-    ...(claim.status === "approved" ? { claimantEmail: claim.claimant_email || claim.contact } : {}),
+    ...(claim.status === "verified"
+      ? { claimantEmail: claim.claimant_email || claim.contact, claimantPhone: claim.claimant_phone || "" }
+      : {}),
   })));
 }
 
@@ -352,23 +391,26 @@ export async function decideClaim(req, res) {
     if (!claim) throw new AppError("Claim not found", 404);
     if (claim.reporter_id !== req.user.id) throw new AppError("Only the finder can decide on claims", 403);
     if (claim.status !== "pending") throw new AppError("This claim has already been decided", 409);
+    if (claim.item_status === "returned") throw new AppError("This item has already been claimed", 409);
 
     const claimStatus = decision === "approve" ? "approved" : "declined";
     await client.query("UPDATE claims SET status = $1 WHERE id = $2", [claimStatus, claimId]);
     let itemStatus;
     if (decision === "approve") {
       await client.query("UPDATE claims SET status = 'declined' WHERE item_id = $1 AND id <> $2 AND status = 'pending'", [claim.item_id, claimId]);
-      await client.query("UPDATE items SET status = 'returned', updated_at = NOW() WHERE id = $1", [claim.item_id]);
-      itemStatus = "Claimed";
+      itemStatus = "Pending";
     } else {
-      const remaining = await client.query("SELECT 1 FROM claims WHERE item_id = $1 AND status = 'pending'", [claim.item_id]);
+      const remaining = await client.query("SELECT 1 FROM claims WHERE item_id = $1 AND status IN ('pending', 'approved')", [claim.item_id]);
       itemStatus = remaining.rowCount ? "Pending" : "Open";
       if (!remaining.rowCount) await client.query("UPDATE items SET status = 'open', updated_at = NOW() WHERE id = $1", [claim.item_id]);
     }
     await client.query("COMMIT");
     res.json({
       success: true,
-      claim: { id: String(claim.id), status: claimStatus[0].toUpperCase() + claimStatus.slice(1), ...(decision === "approve" ? { claimantEmail: claim.claimant_email || claim.contact } : {}) },
+      claim: {
+        id: String(claim.id),
+        status: claimStatus[0].toUpperCase() + claimStatus.slice(1),
+      },
       itemStatus,
     });
   } catch (error) {
