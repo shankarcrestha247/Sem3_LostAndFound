@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Users</title>
+  <link rel="stylesheet" href="manage-users.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <strong>Lost &amp; Found Admin</strong>
+      <span>Dashboard</span>
+      <b>Users</b>
+      <button id="logout">Logout</button>
+    </nav>
+    <h1>Manage Users</h1>
+    <p>View, monitor and manage registered users of the platform.</p>
+  </header>
+  <main>
+    <section class="counts">
+      <div><b id="total">0</b>Total Users</div>
+      <div class="green"><b id="active">0</b>Active</div>
+      <div class="amber"><b id="inactive">0</b>Inactive</div>
+    </section>
+    <section class="panel">
+      <h2>Registered Users</h2>
+      <input id="search" type="search" placeholder="Search by name or email..." aria-label="Search users">
+      <div class="filters">
+        <button data-filter="all" class="on">All Users</button>
+        <button data-filter="active">Active</button>
+        <button data-filter="inactive">Inactive</button>
+      </div>
+      <p id="message" role="status"></p>
+      <ul id="list"></ul>
+    </section>
+  </main>
+  <script src="manage-users.js"></script>
+</body>
+</html>
