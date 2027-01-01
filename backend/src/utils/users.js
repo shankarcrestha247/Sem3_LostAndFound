@@ -9,6 +9,11 @@ function toUser(row) {
   };
 }
 
+function isValidStatus(value) {
+  return typeof value === 'boolean';
+}
+
 module.exports = {
   toUser,
+  isValidStatus,
 };
