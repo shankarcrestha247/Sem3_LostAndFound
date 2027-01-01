@@ -55,4 +55,18 @@ async function load() {
   }
 }
 
+$('search').addEventListener('input', (e) => {
+  state.query = e.target.value.trim();
+  render();
+});
+
+document.querySelectorAll('[data-filter]').forEach((button) => {
+  button.addEventListener('click', () => {
+    state.filter = button.dataset.filter;
+    document.querySelector('.on').classList.remove('on');
+    button.classList.add('on');
+    render();
+  });
+});
+
 load();
