@@ -11,3 +11,19 @@ main { margin-top: 12px; padding: 12px; background: #f1f5fc; border-radius: 12px
 .counts b { display: block; font-size: 20px; color: #1755bd; margin-bottom: 14px; }
 .counts .green b { color: #12804a; }
 .counts .amber b { color: #c98a1b; }
+.panel { margin-top: 12px; }
+h2 { font-size: 16px; }
+#search { width: 100%; padding: 13px; border: 1px solid #dde1e8; border-radius: 8px; font: inherit; }
+.filters { display: flex; gap: 8px; margin: 12px 0; }
+.filters button, .badge { border: 0; border-radius: 12px; padding: 4px 10px; background: #f1f2f4; font-size: 12px; font-weight: 600; }
+.filters button { cursor: pointer; }
+.filters .on { background: #dbeefe; color: #1170d8; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: flex; gap: 10px; align-items: center; padding: 16px 0; border-top: 1px solid #eceef2; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #e6eefc; color: #1755bd; font-weight: 700; }
+.info { flex: 1; min-width: 0; overflow-wrap: anywhere; color: #555b66; font-size: 14px; }
+.info b { display: block; color: #16181d; font-size: 15px; }
+.badge.yes { background: #dcf5e6; color: #12804a; }
+details { position: relative; }
+summary { list-style: none; cursor: pointer; padding: 4px 8px; font-size: 20px; }
+details button { position: absolute; right: 0; z-index: 1; white-space: nowrap; padding: 8px 12px; border: 1px solid #dde1e8; border-radius: 8px; background: #fff; cursor: pointer; }
