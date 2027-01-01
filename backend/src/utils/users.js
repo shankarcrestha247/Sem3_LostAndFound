@@ -13,7 +13,13 @@ function isValidStatus(value) {
   return typeof value === 'boolean';
 }
 
+function countUsers(users) {
+  const active = users.filter((u) => u.isActive).length;
+  return { total: users.length, active, inactive: users.length - active };
+}
+
 module.exports = {
   toUser,
   isValidStatus,
+  countUsers,
 };
