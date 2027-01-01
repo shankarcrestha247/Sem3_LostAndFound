@@ -26,6 +26,8 @@ const { UPLOAD_DIR } = require("./middleware/upload");
 // =====================================
 
 const app = express();
+app.use('/manage-users', express.static(require('path').join(__dirname, '../../frontend/manage-users')));
+app.use('/api/admin/users', require('./routes/userRoutes'));
 const PORT = process.env.PORT || 5000;
 
 // =====================================
