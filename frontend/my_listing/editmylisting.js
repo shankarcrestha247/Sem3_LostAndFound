@@ -140,6 +140,7 @@ async function showItems(forceReload = false) {
                 await requestJson(`${API_URL}/${item.id}`, { method: "DELETE" });
                 reportsLoaded = false;
                 await showItems(true);
+                LFToast.show("Listing deleted successfully.");
             } catch (error) {
                 alert(error.message);
             }
@@ -292,6 +293,7 @@ $("editForm").onsubmit = async event => {
         $("editBox").close();
         reportsLoaded = false;
         await showItems(true);
+        LFToast.show("Listing updated successfully.");
     } catch (error) {
         $("editMessage").textContent = error.message;
     }
@@ -332,9 +334,26 @@ async function showClaims() {
         }
 
         itemClaims.forEach(claim => {
-            listElement.append(
-                make("li", `${claim.name}: ${claim.answer} [${claim.status}]`)
-            );
+            const status = claim.status === "Approved"
+                ? "Pending admin verification"
+                : claim.status === "Verified" ? "Claimed" : claim.status;
+            const entry = make("li", `${claim.name}: ${claim.answer} [${status}]`);
+            if (claim.status === "Verified" && (claim.email || claim.phone)) {
+                const toggle = make("button", "Show contact information", "claim-contact-toggle");
+                toggle.type = "button";
+                toggle.setAttribute("aria-expanded", "false");
+                const details = make("span",
+                    ` Email: ${claim.email || "Not provided"} · Phone: ${claim.phone || "Not provided"}`,
+                    "claim-contact-info");
+                details.hidden = true;
+                toggle.onclick = () => {
+                    details.hidden = !details.hidden;
+                    toggle.setAttribute("aria-expanded", String(!details.hidden));
+                    toggle.textContent = details.hidden ? "Show contact information" : "Hide contact information";
+                };
+                entry.append(document.createTextNode(" "), toggle, details);
+            }
+            listElement.append(entry);
         });
     } catch (error) {
         listElement.textContent = "";

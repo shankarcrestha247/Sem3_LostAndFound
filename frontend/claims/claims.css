@@ -17,12 +17,18 @@
 .claim-direction, .claim-status { padding: 5px 9px; border-radius: 999px; font-size: 10px; font-weight: 750; text-transform: capitalize; }
 .claim-direction.received { color: #184d9c; background: #edf4ff; }
 .claim-direction.submitted { color: #4d6078; background: #eff3f8; }
-.claim-status.pending { color: #8a5a00; background: #fff4d8; }
-.claim-status.approved { color: #176445; background: #eaf7ef; }
-.claim-status.declined { color: #a23535; background: #fff0ef; }
+.claim-status.pending, .claim-status.approved { color: #8a5a00; background: #fff4d8; }
+.claim-status.verified { color: #176445; background: #eaf7ef; }
+.claim-status.declined, .claim-status.rejected { color: #a23535; background: #fff0ef; }
 .claim-card h3 { color: #102a50; font-size: 16px; letter-spacing: -.02em; }
 .claim-card .claim-byline { margin: 4px 0 12px; color: #6b7a90; font-size: 11px; }
 .claim-card .claim-answer { max-width: 72ch; color: #40536c; font-size: 13px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.claim-contact-reveal { display: grid; justify-items: start; gap: 10px; margin-top: 13px; }
+.claim-contact-toggle { min-height: 38px; padding: 0 13px; border: 1px solid #1f5cc8; border-radius: 8px; color: #1f5cc8; background: #f5f9ff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.claim-contact-toggle:hover { color: #fff; background: #1f5cc8; }
+.claim-contact-details { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 0; padding: 11px 13px; border: 1px solid #dce8f8; border-radius: 10px; color: #40536c; background: #f5f9ff; font-size: 12px; overflow-wrap: anywhere; }
+.claim-contact-details[hidden] { display: none; }
+.claim-contact-details b { color: #102a50; }
 .claim-photo { display: block; width: min(100%, 340px); max-height: 210px; margin-top: 13px; border: 1px solid #e2e8f0; border-radius: 10px; object-fit: contain; background: #f5f8fc; }
 .claim-actions { display: flex; align-items: flex-start; gap: 8px; }
 .claim-actions button { min-height: 38px; padding: 0 13px; border: 0; border-radius: 8px; color: #fff; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
